@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第20章-投资心理学基础 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html" class="active">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第20章：投资心理学基础</h1>
+
+<h2>20.1 常见心理偏差</h2>
+
+<p>投资是反人性的。理解并克服心理偏差，是投资成功的重要前提。
+</p>
+
+<h3>20.1.1 过度自信</h3>
+
+<strong>定义</strong>：高估自己的判断能力和信息优势，认为自己比市场更聪明。
+
+<strong>表现</strong>：
+<ul>
+<li>连续几次盈利后，认为自己"掌握了股市规律"</li>
+<li>加大仓位、频繁交易</li>
+<li>忽视风险信号，认为自己能"逃顶"</li>
+</ul>
+
+<strong>危害</strong>：
+<ul>
+<li>过度交易，增加成本</li>
+<li>重仓押注，放大风险</li>
+<li>忽视止损，导致深套</li>
+</ul>
+
+<strong>应对策略</strong>：
+<ul>
+<li>定期复盘，统计自己的胜率（多数散户胜率低于50%）</li>
+<li>承认市场的不可预测性</li>
+<li>永远预留安全边际</li>
+</ul>
+
+<strong>案例</strong>：
+<blockquote>投资者小李2020年牛市中连续盈利，认为自己"很懂股票"，从10万本金加至50万（含借款）。2021年市场调整，小李持仓暴跌，不仅亏光盈利，还亏损本金20万。</blockquote>
+<blockquote>- 教训：盈利是市场的馈赠，不是自己的能力。保持谦逊，永远敬畏市场。</blockquote>
+
+<h3>20.1.2 损失厌恶</h3>
+
+<strong>定义</strong>：对亏损的痛苦感受是对同等盈利快乐感受的2-2.5倍。
+
+<strong>表现</strong>：
+<ul>
+<li>亏损时死扛，不愿止损（"不卖就不算亏"）</li>
+<li>盈利时过早卖出（"赚一点就跑，怕利润回吐"）</li>
+<li>结果：赚小钱、亏大钱，长期亏损</li>
+</ul>
+
+<strong>危害</strong>：
+<ul>
+<li>小亏变大亏</li>
+<li>大盈变小盈</li>
+<li>盈亏比严重失衡</li>
+</ul>
+
+<strong>应对策略</strong>：
+<ul>
+<li>机械执行止损止盈规则，不让情绪介入</li>
+<li>理解"止损是成本，不是错误"</li>
+<li>让利润奔跑，截断亏损</li>
+</ul>
+
+<h3>20.1.3 确认偏误</h3>
+
+<strong>定义</strong>：倾向于寻找、解读、记忆支持自己已有观点的信息，忽视反面信息。
+
+<strong>表现</strong>：
+<ul>
+<li>看好某股票后，只关注利好消息，忽视利空</li>
+<li>买入后频繁查看利好研报，对风险提示视而不见</li>
+<li>与他人讨论时，只接受认同自己观点的意见</li>
+</ul>
+
+<strong>危害</strong>：
+<ul>
+<li>无法客观评估投资标的</li>
+<li>风险来临时毫无准备</li>
+<li>陷入"信息茧房"</li>
+</ul>
+
+<strong>应对策略</strong>：
+<ul>
+<li>主动寻找反面观点，"如果我错了，原因是什么"</li>
+<li>建立"看空报告"阅读清单</li>
+<li>与持不同意见的人讨论</li>
+</ul>
+
+<strong>案例</strong>：
+<blockquote>投资者看好某新能源股票，只关注行业利好政策，忽视产能过剩警告。当行业价格战爆发时，股价暴跌50%，投资者措手不及。</blockquote>
+<blockquote>- 教训：投资决策前应主动寻找反面证据，若无法反驳反面观点，则不应买入。</blockquote>
+
+<h3>20.1.4 羊群效应</h3>
+
+<strong>定义</strong>：盲目跟随大众行为，放弃独立思考。
+
+<strong>表现</strong>：
+<ul>
+<li>看到大家都在买某股票，忍不住跟风</li>
+<li>听到"菜市场大妈"都在讨论股票，认为牛市来了</li>
+<li>恐慌性抛售（看到别人卖，自己也卖）</li>
+</ul>
+
+<strong>危害</strong>：
+<ul>
+<li>高位接盘（大众买入时）</li>
+<li>低位割肉（大众恐慌时）</li>
+<li>永远慢市场一步</li>
+</ul>
+
+<strong>应对策略</strong>：
+<ul>
+<li>逆向思维："当所有人看好时，应谨慎；当所有人恐慌时，应贪婪"</li>
+<li>建立自己的投资标准，不满足条件坚决不操作</li>
+<li>减少与市场情绪的接触（少看盘、少聊股票）</li>
+</ul>
+
+<h3>20.1.5 锚定效应</h3>
+
+<strong>定义</strong>：过度依赖第一印象或最初获得的信息（如买入价）做决策。
+
+<strong>表现</strong>：
+<ul>
+<li>以买入价作为"合理价格"的参照</li>
+<li>股价跌破买入价就认为"便宜了"而加仓</li>
+<li>股价上涨到某个整数价位就卖出（"涨到50元就卖"）</li>
+</ul>
+
+<strong>危害</strong>：
+<ul>
+<li>买入价与股票实际价值无关</li>
+<li>导致错误加仓或过早卖出</li>
+<li>无法客观评估当前价值</li>
+</ul>
+
+<strong>应对策略</strong>：
+<ul>
+<li>每次决策都重新评估公司价值</li>
+<li>关注估值指标（PE、PB），而非历史价格</li>
+<li>设定止损止盈基于基本面变化，而非成本价</li>
+</ul>
+
+<h3>20.1.6 近期偏差</h3>
+
+<strong>定义</strong>：过度重视近期发生的事件，忽视长期规律。
+
+<strong>表现</strong>：
+<ul>
+<li>最近涨得好就认为会继续涨</li>
+<li>最近跌得多就认为会继续跌</li>
+<li>根据短期业绩判断长期价值</li>
+</ul>
+
+<strong>危害</strong>：
+<ul>
+<li>追涨杀跌</li>
+<li>忽视均值回归</li>
+<li>频繁更换持仓</li>
+</ul>
+
+<strong>应对策略</strong>：
+<ul>
+<li>关注5年以上的长期数据</li>
+<li>理解"涨多了会跌，跌多了会涨"</li>
+<li>以年为单位评估投资，不以日或周为单位</li>
+</ul>
+
+<hr>
+
+<h2>20.2 情绪管理</h2>
+
+<h3>20.2.1 贪婪与恐惧的识别</h3>
+
+<strong>贪婪的信号</strong>：
+<ul>
+<li>想赚更多，不愿止盈</li>
+<li>加大仓位，甚至加杠杆</li>
+<li>频繁交易，害怕错过机会</li>
+<li>听到暴富故事，心态失衡</li>
+</ul>
+
+<strong>恐惧的信号</strong>：
+<ul>
+<li>市场下跌时恐慌性卖出</li>
+<li>不敢买入（即使估值很低）</li>
+<li>每天焦虑，无法正常生活</li>
+<li>失眠、食欲下降</li>
+</ul>
+
+<h3>20.2.2 情绪管理策略</h3>
+
+<strong>策略1：减少看盘频率</strong>
+<ul>
+<li>每天只看一次收盘（或每周看一次）</li>
+<li>不盯盘，不做短线</li>
+<li>减少情绪触发源</li>
+</ul>
+
+<strong>策略2：预设规则，机械执行</strong>
+<ul>
+<li>买入前写好交易计划</li>
+<li>设定条件单自动执行</li>
+<li>不让情绪影响决策</li>
+</ul>
+
+<strong>策略3：降低仓位</strong>
+<ul>
+<li>若情绪受市场影响严重，说明仓位过重</li>
+<li>减仓至能安心睡觉的水平</li>
+<li>投资是为了更好的生活，不是让生活更糟</li>
+</ul>
+
+<strong>策略4：转移注意力</strong>
+<ul>
+<li>培养投资以外的兴趣爱好</li>
+<li>运动、阅读、社交</li>
+<li>投资只是生活的一部分</li>
+</ul>
+
+<strong>策略5：定期复盘，但不频繁复盘</strong>
+<ul>
+<li>每季度复盘一次投资表现</li>
+<li>分析对错，总结经验</li>
+<li>但不因短期波动自我否定</li>
+</ul>
+
+<h3>20.2.3 建立"投资日记"</h3>
+
+<strong>投资日记模板</strong>：
+
+<pre><code>日期：
+<p>今日操作：
+操作理由：
+市场情绪（1-10分）：
+自身情绪（1-10分）：
+今日感悟：
+明日计划：
+</p>
+</code></pre>
+
+<strong>作用</strong>：
+<ul>
+<li>记录决策过程，便于事后复盘</li>
+<li>觉察自身情绪变化</li>
+<li>发现重复犯的错误</li>
+<li>培养理性思考习惯</li>
+</ul>
+
+<hr>
+
+<h2>20.3 建立理性投资观</h2>
+
+<h3>20.3.1 接受正常波动</h3>
+
+<strong>核心认知</strong>：
+<ul>
+<li>股票价格每天波动是正常的</li>
+<li>优质公司也可能短期内下跌30%</li>
+<li>波动不等于风险，永久性亏损才是风险</li>
+</ul>
+
+<strong>数据支撑</strong>：
+<ul>
+<li>沪深300指数年均波动率约20%</li>
+<li>意味着每年指数上下波动20%是正常情况</li>
+<li>个股波动更大，年均波动率30%-50%</li>
+</ul>
+
+<strong>应对</strong>：
+<ul>
+<li>买入前做好"下跌30%"的心理准备</li>
+<li>若无法承受波动，降低股票仓位</li>
+<li>区分"正常波动"和"基本面恶化"</li>
+</ul>
+
+<h3>20.3.2 理解稳健复利</h3>
+
+<strong>复利的魔力</strong>：
+
+<table>
+<thead>
+<tr><th>年化收益率</th><th>10年后</th><th>20年后</th><th>30年后</th></tr>
+</thead>
+<tbody>
+<tr><td>5%</td><td>1.63倍</td><td>2.65倍</td><td>4.32倍</td></tr>
+<tr><td>10%</td><td>2.59倍</td><td>6.73倍</td><td>17.45倍</td></tr>
+<tr><td>15%</td><td>4.05倍</td><td>16.37倍</td><td>66.21倍</td></tr>
+<tr><td>20%</td><td>6.19倍</td><td>38.34倍</td><td>237.38倍</td></tr>
+</tbody>
+</table>
+
+<strong>启示</strong>：
+<ul>
+<li>15%的年化收益，30年可达66倍</li>
+<li>不需要每年翻倍，稳健复利才是长期财富增长的真谛</li>
+<li>追求短期暴利往往是亏损的根源</li>
+</ul>
+
+<h3>20.3.3 区分"正常波动"与"基本面恶化"</h3>
+
+<table>
+<thead>
+<tr><th>特征</th><th>正常波动</th><th>基本面恶化</th></tr>
+</thead>
+<tbody>
+<tr><td>原因</td><td>市场情绪、宏观环境、行业周期</td><td>公司竞争力下降、财务造假、行业衰退</td></tr>
+<tr><td>业绩</td><td>短期下滑，长期趋势未变</td><td>持续下滑，看不到改善</td></tr>
+<tr><td>股价</td><td>随大盘或行业波动</td><td>独立下跌，跌幅远超同行</td></tr>
+<tr><td>应对</td><td>持有，甚至加仓</td><td>止损，卖出</td></tr>
+</tbody>
+</table>
+
+<strong>案例</strong>：
+<blockquote>某消费股因市场整体下跌从100元跌至70元：</blockquote>
+<blockquote>- 公司基本面未变，ROE仍20%，毛利率仍60%</blockquote>
+<blockquote>- 判断：正常波动，可持有或加仓</blockquote>
+<p>>
+</p>
+<blockquote>另一股票因公司核心产品被竞争对手替代，从50元跌至30元：</blockquote>
+<blockquote>- 公司市场份额持续下滑，利润连续两季大幅下滑</blockquote>
+<blockquote>- 判断：基本面恶化，应止损</blockquote>
+
+<hr>
+
+<h2>20.4 投资日记与反思机制</h2>
+
+<h3>20.4.1 投资日记的写法</h3>
+
+<strong>每次交易记录</strong>：
+
+<pre><code>交易日期：
+<p>股票名称/代码：
+买入/卖出价格：
+买入/卖出数量：
+操作理由：
+    基本面：
+    估值：
+    技术：
+    情绪：
+预期持有时间：
+止损位：
+目标位：
+实际结果：
+复盘总结：
+</p>
+</code></pre>
+
+<strong>定期总结（每月/每季度）</strong>：
+
+<pre><code>期间收益率：
+<p>跑赢/跑输大盘：
+最佳操作：
+最差操作：
+重复犯的错误：
+改进计划：
+</p>
+</code></pre>
+
+<h3>20.4.2 反思机制</h3>
+
+<strong>每日三问</strong>：
+<ol>
+<li>今天的操作是基于理性分析还是情绪驱动？</li>
+<li>如果重新来过，我会做同样的决策吗？</li>
+<li>我是否遵守了既定的交易纪律？</li>
+</ol>
+
+<strong>每周复盘</strong>：
+<ul>
+<li>查看持仓盈亏，分析原因</li>
+<li>检查是否有触发止损/止盈但未执行的情况</li>
+<li>关注持仓公司的公告和行业动态</li>
+</ul>
+
+<strong>每季度深度复盘</strong>：
+<ul>
+<li>统计胜率、盈亏比、最大回撤</li>
+<li>分析赚钱的交易有什么共同点</li>
+<li>分析亏损的交易有什么共同点</li>
+<li>调整和优化投资体系</li>
+</ul>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>过度自信</strong>：连续盈利后保持谦逊，承认市场不可预测</li>
+<li><strong>损失厌恶</strong>：机械执行止损止盈，不让情绪左右决策</li>
+<li><strong>确认偏误</strong>：主动寻找反面观点，打破信息茧房</li>
+<li><strong>羊群效应</strong>：独立思考，逆向思维，不跟风</li>
+<li><strong>锚定效应</strong>：每次决策重新评估价值，不受历史价格影响</li>
+<li><strong>情绪管理</strong>：减少看盘、预设规则、降低仓位、转移注意力</li>
+<li><strong>稳健复利</strong>：15%年化30年66倍，不追求短期暴利</li>
+<li><strong>投资日记</strong>：记录决策、觉察情绪、复盘改进</li>
+<li><strong>核心原则</strong>：投资是反人性的，克服情绪、遵守纪律是长期盈利的基础</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第19章-信息披露与信息获取.html" class="nav-btn">← 上一章：第19章-信息披露与信息获取</a><a href="第21章-模拟交易实践.html" class="nav-btn">下一章：第21章-模拟交易实践 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

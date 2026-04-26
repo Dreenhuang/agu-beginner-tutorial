@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第12章-K线与成交量基础 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html" class="active">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第12章：K线与成交量基础</h1>
+
+<h2>12.1 K线基本构成与常见形态</h2>
+
+<h3>12.1.1 K线基本构成</h3>
+
+<p>K线（Candlestick Chart）是记录股票价格变动的基本工具，每根K线代表一个时间周期（如1天、1周、1月）。
+</p>
+
+<strong>K线结构</strong>：
+<pre><code>      上影线（最高价与收盘价/开盘价之间的线段）
+<p>       │
+    ┌──┴──┐ ← 实体上沿（收盘价或开盘价，取较高者）
+    │     │
+    │ 实体 │ ← 实体（开盘价与收盘价之间的矩形）
+    │     │
+    └──┬──┘ ← 实体下沿（收盘价或开盘价，取较低者）
+       │
+      下影线（最低价与收盘价/开盘价之间的线段）
+</p>
+</code></pre>
+
+<strong>阳线（上涨）</strong>：收盘价 > 开盘价，实体通常为红色/空心
+<strong>阴线（下跌）</strong>：收盘价 < 开盘价，实体通常为绿色/实心
+
+<strong>四个价格</strong>：
+<ul>
+<li><strong>开盘价</strong>：该周期第一笔成交价</li>
+<li><strong>收盘价</strong>：该周期最后一笔成交价</li>
+<li><strong>最高价</strong>：该周期最高成交价</li>
+<li><strong>最低价</strong>：该周期最低成交价</li>
+</ul>
+
+<h3>12.1.2 常见单根K线形态</h3>
+
+<table>
+<thead>
+<tr><th>形态</th><th>特征</th><th>市场含义</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>大阳线</strong></td><td>实体很长，上下影线短</td><td>买方力量强劲</td></tr>
+<tr><td><strong>大阴线</strong></td><td>实体很长，上下影线短</td><td>卖方力量强劲</td></tr>
+<tr><td><strong>十字星</strong></td><td>开盘价≈收盘价，实体极小</td><td>多空力量均衡，可能变盘</td></tr>
+<tr><td><strong>锤子线</strong></td><td>下影线长，实体小，位于高位/低位</td><td>低位可能是见底信号，高位可能是见顶信号</td></tr>
+<tr><td><strong>倒锤子</strong></td><td>上影线长，实体小</td><td>与锤子线相反</td></tr>
+<tr><td><strong>T字线</strong></td><td>开盘价=收盘价=最高价，下影线长</td><td>下方有支撑</td></tr>
+<tr><td><strong>倒T字</strong></td><td>开盘价=收盘价=最低价，上影线长</td><td>上方有压力</td></tr>
+</tbody>
+</table>
+
+<h3>12.1.3 常见K线组合形态</h3>
+
+<strong>底部形态</strong>（可能预示上涨）：
+
+<table>
+<thead>
+<tr><th>形态</th><th>特征</th><th>可靠性</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>早晨之星</strong></td><td>大阴线→十字星→大阳线</td><td>较高</td></tr>
+<tr><td><strong>曙光初现</strong></td><td>大阴线后，次日低开高走收阳线，深入阴线实体</td><td>中等</td></tr>
+<tr><td><strong>红三兵</strong></td><td>连续三根小阳线，逐步抬高</td><td>中等</td></tr>
+<tr><td><strong>双底（W底）</strong></td><td>两次探底不破前低</td><td>较高</td></tr>
+</tbody>
+</table>
+
+<strong>顶部形态</strong>（可能预示下跌）：
+
+<table>
+<thead>
+<tr><th>形态</th><th>特征</th><th>可靠性</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>黄昏之星</strong></td><td>大阳线→十字星→大阴线</td><td>较高</td></tr>
+<tr><td><strong>乌云盖顶</strong></td><td>大阳线后，次日高开低走收阴线，深入阳线实体</td><td>中等</td></tr>
+<tr><td><strong>三只乌鸦</strong></td><td>连续三根小阴线，逐步降低</td><td>中等</td></tr>
+<tr><td><strong>双顶（M头）</strong></td><td>两次冲顶不破前高</td><td>较高</td></tr>
+</tbody>
+</table>
+
+<strong>新手提示</strong>：
+<ul>
+<li>K线形态仅供参考，不是买卖依据</li>
+<li>单根K线或单一形态的可靠性较低，需结合趋势和成交量</li>
+<li>在震荡市中，K线形态容易"骗线"</li>
+<li>谨慎型投资者不应基于K线形态做决策</li>
+</ul>
+
+<hr>
+
+<h2>12.2 成交量基础认知</h2>
+
+<h3>12.2.1 什么是成交量</h3>
+
+<strong>定义</strong>：某一时间周期内股票成交的总手数（或总金额）。
+
+<strong>意义</strong>：
+<ul>
+<li>成交量反映市场参与度和资金活跃度</li>
+<li>价格是"果"，成交量是"因"</li>
+<li>无量上涨不可持续，放量下跌需警惕</li>
+</ul>
+
+<h3>12.2.2 成交量的基本形态</h3>
+
+<table>
+<thead>
+<tr><th>形态</th><th>特征</th><th>含义</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>放量</strong></td><td>成交量显著高于近期平均水平</td><td>资金活跃，多空分歧大</td></tr>
+<tr><td><strong>缩量</strong></td><td>成交量显著低于近期平均水平</td><td>资金观望，多空僵持</td></tr>
+<tr><td><strong>地量</strong></td><td>成交量创近期新低</td><td>抛压穷尽，可能见底</td></tr>
+<tr><td><strong>天量</strong></td><td>成交量创近期新高</td><td>多空激战，可能见顶</td></tr>
+<tr><td><strong>堆量</strong></td><td>成交量持续放大，形成"量堆"</td><td>资金持续流入</td></tr>
+</tbody>
+</table>
+
+<h3>12.2.3 量价关系基础</h3>
+
+<strong>经典量价关系</strong>：
+
+<table>
+<thead>
+<tr><th>量价组合</th><th>含义</th><th>操作策略</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>量增价涨</strong></td><td>上涨有资金支撑，健康</td><td>持仓或逢低买入</td></tr>
+<tr><td><strong>量缩价涨</strong></td><td>上涨缺乏资金跟进，虚涨</td><td>警惕，考虑减仓</td></tr>
+<tr><td><strong>量增价跌</strong></td><td>恐慌抛售，资金出逃</td><td>回避，不抄底</td></tr>
+<tr><td><strong>量缩价跌</strong></td><td>抛压减轻，可能接近底部</td><td>观望，等待信号</td></tr>
+<tr><td><strong>量增价平</strong></td><td>多空激烈博弈，方向待选</td><td>观望</td></tr>
+<tr><td><strong>量缩价平</strong></td><td>市场冷清，无趋势</td><td>观望</td></tr>
+</tbody>
+</table>
+
+<strong>新手提示</strong>：
+<ul>
+<li>量价关系是技术分析中最基础也最重要的内容</li>
+<li>但量价关系并非绝对，需结合具体位置（高位还是低位）判断</li>
+<li>庄股可以制造虚假成交量，需警惕</li>
+</ul>
+
+<hr>
+
+<h2>12.3 量价关系实例分析</h2>
+
+<h3>12.3.1 放量上涨</h3>
+
+<strong>场景</strong>：某股票连续上涨，成交量持续放大。
+
+<strong>分析</strong>：
+<ul>
+<li>若处于低位：可能是资金建仓，趋势启动</li>
+<li>若处于高位：可能是主力出货，吸引散户接盘</li>
+<li>关键看位置：低位放量上涨健康，高位放量上涨危险</li>
+</ul>
+
+<strong>案例</strong>：
+<blockquote>某股票从10元涨至15元，成交量从日均1亿放大至日均5亿：</blockquote>
+<blockquote>- 若10元是历史低位：可能是机构建仓，可持有</blockquote>
+<blockquote>- 若15元已创历史新高：可能是主力拉高出货，应警惕</blockquote>
+
+<h3>12.3.2 缩量横盘</h3>
+
+<strong>场景</strong>：某股票在区间内波动，成交量持续萎缩。
+
+<strong>分析</strong>：
+<ul>
+<li>多空双方暂时平衡，等待方向选择</li>
+<li>缩量横盘后，若放量向上突破，可能开启上涨</li>
+<li>缩量横盘后，若放量向下突破，可能开启下跌</li>
+</ul>
+
+<strong>案例</strong>：
+<blockquote>某股票在20-22元区间震荡2个月，成交量从日均3亿缩至日均1亿：</blockquote>
+<blockquote>- 观望为主，等待方向明确</blockquote>
+<blockquote>- 若放量突破22元，可考虑跟进</blockquote>
+<blockquote>- 若放量跌破20元，应止损离场</blockquote>
+
+<h3>12.3.3 放量下跌</h3>
+
+<strong>场景</strong>：某股票突然大幅下跌，成交量急剧放大。
+
+<strong>分析</strong>：
+<ul>
+<li>恐慌性抛售，资金大量出逃</li>
+<li>可能是利空消息导致，也可能是主力砸盘</li>
+<li>新手应回避，不急于抄底</li>
+</ul>
+
+<strong>案例</strong>：
+<blockquote>某股票突发利空，当日跌停，成交量是日均的5倍：</blockquote>
+<blockquote>- 说明大量资金在出逃</blockquote>
+<blockquote>- 即使打开跌停，也应观望，不抄底</blockquote>
+<blockquote>- 等待情绪稳定、成交量萎缩后再评估</blockquote>
+
+<hr>
+
+<h2>12.4 均线系统基础</h2>
+
+<h3>12.4.1 什么是均线</h3>
+
+<strong>定义</strong>：移动平均线（Moving Average, MA），将一段时间内的收盘价平均后连成的曲线。
+
+<strong>常用均线</strong>：
+
+<table>
+<thead>
+<tr><th>均线</th><th>周期</th><th>意义</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>MA5</strong></td><td>5日</td><td>短期趋势，超短线参考</td></tr>
+<tr><td><strong>MA10</strong></td><td>10日</td><td>短期趋势，短线参考</td></tr>
+<tr><td><strong>MA20</strong></td><td>20日</td><td>中期趋势，月线</td></tr>
+<tr><td><strong>MA60</strong></td><td>60日</td><td>中长期趋势，季线</td></tr>
+<tr><td><strong>MA120</strong></td><td>120日</td><td>长期趋势，半年线</td></tr>
+<tr><td><strong>MA250</strong></td><td>250日</td><td>长期趋势，年线</td></tr>
+</tbody>
+</table>
+
+<h3>12.4.2 均线的应用</h3>
+
+<strong>判断趋势</strong>：
+<ul>
+<li>股价在所有均线上方，均线多头排列 → 上升趋势</li>
+<li>股价在所有均线下方，均线空头排列 → 下降趋势</li>
+<li>股价围绕均线上下波动 → 震荡趋势</li>
+</ul>
+
+<strong>支撑与压力</strong>：
+<ul>
+<li>上升趋势中，均线起支撑作用（回调到均线附近可能反弹）</li>
+<li>下降趋势中，均线起压力作用（反弹到均线附近可能回落）</li>
+</ul>
+
+<strong>金叉与死叉</strong>：
+<ul>
+<li><strong>金叉</strong>：短期均线上穿长期均线，买入信号（如MA5上穿MA20）</li>
+<li><strong>死叉</strong>：短期均线下穿长期均线，卖出信号（如MA5下穿MA20）</li>
+</ul>
+
+<strong>新手提示</strong>：
+<ul>
+<li>均线是滞后指标，只能反映过去趋势，不能预测未来</li>
+<li>震荡市中均线频繁金叉死叉，容易反复打脸</li>
+<li>谨慎型投资者不应基于均线信号做买卖决策</li>
+</ul>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>K线</strong>：记录四个价格（开盘、收盘、最高、最低），阳线涨、阴线跌</li>
+<li><strong>常见形态</strong>：大阳线/大阴线、十字星、锤子线、早晨之星、黄昏之星等</li>
+<li><strong>成交量</strong>：反映资金活跃度，量是价的先行指标</li>
+<li><strong>量价关系</strong>：量增价涨健康，量缩价涨虚涨，量增价跌危险</li>
+<li><strong>均线</strong>：MA5/10/20/60，判断趋势和支撑压力，但具有滞后性</li>
+<li><strong>核心原则</strong>：技术分析仅供参考，谨慎型投资者应以基本面为核心</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第11章-宏观经济与政策影响.html" class="nav-btn">← 上一章：第11章-宏观经济与政策影响</a><a href="第13章-常用技术指标.html" class="nav-btn">下一章：第13章-常用技术指标 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

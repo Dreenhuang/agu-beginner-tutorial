@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第16章-止盈止损体系 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html" class="active">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第16章：止盈止损体系</h1>
+
+<h2>16.1 止损原则与设置方法</h2>
+
+<h3>16.1.1 为什么必须止损</h3>
+
+<strong>核心认知</strong>：止损是投资中最重要的纪律，是保住本金、长期生存的根本。
+
+<strong>数学真相</strong>：
+
+<table>
+<thead>
+<tr><th>亏损幅度</th><th>回本所需涨幅</th></tr>
+</thead>
+<tbody>
+<tr><td>-10%</td><td>+11.1%</td></tr>
+<tr><td>-20%</td><td>+25%</td></tr>
+<tr><td>-30%</td><td>+42.9%</td></tr>
+<tr><td>-40%</td><td>+66.7%</td></tr>
+<tr><td>-50%</td><td>+100%</td></tr>
+<tr><td>-60%</td><td>+150%</td></tr>
+<tr><td>-70%</td><td>+233%</td></tr>
+<tr><td>-80%</td><td>+400%</td></tr>
+<tr><td>-90%</td><td>+900%</td></tr>
+</tbody>
+</table>
+
+<strong>结论</strong>：亏损越深，回本越难。亏损50%需要翻倍才能回本，而翻倍是极其困难的。
+
+<h3>16.1.2 止损的三种方法</h3>
+
+<strong>1. 百分比止损（最简单）</strong>
+
+<strong>规则</strong>：买入后，若股价下跌达到预设百分比，无条件卖出。
+
+<strong>建议标准</strong>：
+<ul>
+<li>短线交易：-5%至-8%</li>
+<li>中线持有：-10%至-15%</li>
+<li>长线投资：-15%至-20%</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者以50元买入某股票，设定止损位-10%：</blockquote>
+<blockquote>- 止损价 = 50 × (1 - 10%) = 45元</blockquote>
+<blockquote>- 若股价跌至45元，立即卖出，亏损5元/股</blockquote>
+<blockquote>- 若不及时止损，股价可能跌至30元，亏损40%</blockquote>
+
+<strong>优点</strong>：简单明确，机械执行
+<strong>缺点</strong>：可能因正常波动被"洗出"
+
+<strong>2. 技术位止损（结合技术分析）</strong>
+
+<strong>规则</strong>：将止损位设在关键技术支撑位下方。
+
+<strong>常用技术位</strong>：
+<ul>
+<li>前期低点下方</li>
+<li>上升趋势线下方</li>
+<li>重要均线下方（如MA60、MA250）</li>
+<li>整理平台下沿</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>某股票在20元附近形成W底，颈线位22元：</blockquote>
+<blockquote>- 投资者在突破颈线后22.5元买入</blockquote>
+<blockquote>- 止损位设在W底低点下方：19元（约-15%）</blockquote>
+<blockquote>- 若股价跌破19元，说明底部形态失败，果断止损</blockquote>
+
+<strong>优点</strong>：结合市场结构，更合理
+<strong>缺点</strong>：需要一定技术分析能力
+
+<strong>3. 基本面止损（最本质）</strong>
+
+<strong>规则</strong>：当买入理由（基本面逻辑）不再成立时卖出，无论盈亏。
+
+<strong>触发条件</strong>：
+<ul>
+<li>公司业绩大幅下滑或亏损</li>
+<li>行业政策发生重大不利变化</li>
+<li>公司出现财务造假、重大违规</li>
+<li>管理层发生重大负面变动</li>
+<li>护城河被侵蚀（如技术被颠覆、品牌受损）</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者因某消费公司"品牌护城河+稳定分红"而买入：</blockquote>
+<blockquote>- 买入后，公司核心产品出现重大质量事故，品牌受损</blockquote>
+<blockquote>- 即使股价未跌，也应卖出，因为买入逻辑已破坏</blockquote>
+<blockquote>- 另一种情况：公司连续两个季度业绩下滑30%以上，需重新评估</blockquote>
+
+<strong>优点</strong>：基于本质逻辑，避免深套
+<strong>缺点</strong>：需要持续跟踪基本面，判断难度大
+
+<h3>16.1.3 止损执行要点</h3>
+
+<strong>执行原则</strong>：
+<ul>
+<li><strong>买入前设定止损位</strong>：买入的同时就要知道"什么情况下卖出"</li>
+<li><strong>不移动止损位向下</strong>：不能因"再等等"而不断放宽止损</li>
+<li><strong>不补仓摊低成本</strong>：亏损时不加仓，避免越陷越深</li>
+<li><strong>机械执行，不犹豫</strong>：到达止损位立即卖出，不抱幻想</li>
+</ul>
+
+<strong>常见错误</strong>：
+<ul>
+<li>"已经跌了这么多了，再等等吧" → 结果跌更多</li>
+<li>"我是长期投资，不用止损" → 长期也可能买错</li>
+<li>"卖了就真亏了，不卖只是账面亏" → 自欺欺人</li>
+<li>"再给它一次机会" → 市场不会给你机会</li>
+</ul>
+
+<hr>
+
+<h2>16.2 止盈策略</h2>
+
+<h3>16.2.1 为什么需要止盈</h3>
+
+<strong>核心认知</strong>：账面上的盈利不是真正的盈利，只有卖出落袋才是自己的钱。
+
+<strong>人性弱点</strong>：
+<ul>
+<li>亏损时死扛，盈利时过早卖出（"赚一点就跑"）</li>
+<li>正确的做法是：截断亏损，让利润奔跑</li>
+</ul>
+
+<h3>16.2.2 止盈的三种方法</h3>
+
+<strong>1. 目标止盈法</strong>
+
+<strong>规则</strong>：买入时设定目标收益率，达到后卖出。
+
+<strong>建议标准</strong>：
+<ul>
+<li>稳健型目标：年化15%-20%</li>
+<li>若3-6个月达到目标，可考虑部分止盈</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者以20元买入，设定目标收益率30%：</blockquote>
+<blockquote>- 目标价 = 20 × 1.3 = 26元</blockquote>
+<blockquote>- 股价涨至26元时，卖出部分或全部</blockquote>
+
+<strong>优点</strong>：简单明确，克服贪婪
+<strong>缺点</strong>：可能卖飞大牛股
+
+<strong>2. 分批止盈法（推荐）</strong>
+
+<strong>规则</strong>：达到目标后分批卖出，既锁定利润，又保留上涨空间。
+
+<strong>操作方法</strong>：
+<ul>
+<li>第一批：达到目标收益率时，卖出30%-50%</li>
+<li>第二批：继续上涨一定幅度（如再涨20%），再卖出30%</li>
+<li>第三批：让剩余仓位继续奔跑，直到趋势反转</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者以50元买入1000股，目标收益率30%：</blockquote>
+<blockquote>- 股价涨至65元（+30%），卖出400股，收回2.6万元本金+利润</blockquote>
+<blockquote>- 股价涨至78元（再涨20%），卖出300股</blockquote>
+<blockquote>- 剩余300股继续持有，设移动止损位（如跌破70元卖出）</blockquote>
+
+<strong>优点</strong>：兼顾利润锁定和上涨空间
+<strong>缺点</strong>：操作稍复杂
+
+<strong>3. 移动止盈法</strong>
+
+<strong>规则</strong>：随着股价上涨，不断提高止盈位（止损位），保护已有利润。
+
+<strong>操作方法</strong>：
+<ul>
+<li>买入后，设定初始止损位（如-10%）</li>
+<li>股价上涨10%后，将止盈位上移至成本价（保本）</li>
+<li>股价上涨20%后，将止盈位上移至+10%</li>
+<li>股价上涨30%后，将止盈位上移至+20%</li>
+<li>以此类推，让利润奔跑，但锁定部分利润</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者以100元买入：</blockquote>
+<blockquote>- 初始止损：90元（-10%）</blockquote>
+<blockquote>- 股价涨至110元：止盈位上移至100元（保本）</blockquote>
+<blockquote>- 股价涨至120元：止盈位上移至110元（+10%）</blockquote>
+<blockquote>- 股价涨至130元：止盈位上移至120元（+20%）</blockquote>
+<blockquote>- 若股价从130元回落至120元，卖出，锁定20%利润</blockquote>
+
+<strong>优点</strong>：让利润奔跑，同时保护利润
+<strong>缺点</strong>：可能在正常回调中被洗出
+
+<h3>16.2.3 估值止盈法（基本面止盈）</h3>
+
+<strong>规则</strong>：当股票估值过高（超出合理区间）时卖出。
+
+<strong>触发条件</strong>：
+<ul>
+<li>PE超过历史平均值的1.5倍</li>
+<li>PE超过行业平均值的2倍</li>
+<li>股息率低于1%（对于高股息策略）</li>
+<li>公司市值超过其合理估值上限</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>某消费股历史PE区间为20-35倍，投资者以PE 22倍买入：</blockquote>
+<blockquote>- 股价持续上涨，PE升至45倍</blockquote>
+<blockquote>- 45倍远超历史区间上限，即使公司优秀，也明显高估</blockquote>
+<blockquote>- 决策：分批止盈，等待估值回归合理区间后再考虑买入</blockquote>
+
+<hr>
+
+<h2>16.3 纪律执行与情绪管理</h2>
+
+<h3>16.3.1 建立交易计划</h3>
+
+<strong>每次买入前，写下以下内容</strong>：
+
+<pre><code>交易计划模板
+<hr>
+<p>股票名称：
+买入理由（基本面）：
+买入价格：
+计划仓位：
+止损位（价格/百分比）：
+止损理由：
+目标位（价格/百分比）：
+止盈策略：
+预计持有时间：
+</p>
+</code></pre>
+
+<strong>实例</strong>：
+<pre><code>股票名称：某消费龙头
+<p>买入理由：ROE 20%+，毛利率60%，连续15年分红，PE处于历史低位
+买入价格：80元
+计划仓位：总资金的15%
+止损位：72元（-10%，或跌破年线）
+止损理由：基本面恶化或趋势破位
+目标位：104元（+30%，PE回归历史均值）
+止盈策略：达到目标后分批止盈，先卖50%
+预计持有时间：6-12个月
+</p>
+</code></pre>
+
+<h3>16.3.2 克服执行障碍</h3>
+
+<strong>障碍1：到达止损位，舍不得卖</strong>
+<ul>
+<li><strong>对策</strong>：提前在券商APP中设置"条件单"，自动触发卖出</li>
+<li><strong>心理建设</strong>：止损是投资成本，不是错误</li>
+</ul>
+
+<strong>障碍2：到达止盈位，想再等等</strong>
+<ul>
+<li><strong>对策</strong>：采用分批止盈，先卖一部分，剩余继续观察</li>
+<li><strong>心理建设</strong>："卖飞"不可怕，可怕的是盈利变亏损</li>
+</ul>
+
+<strong>障碍3：止损后股价反弹，后悔不已</strong>
+<ul>
+<li><strong>对策</strong>：理解"止损正确但结果亏损"是正常的</li>
+<li><strong>心理建设</strong>：止损保护的是本金，一次错误的止损避免了十次深套</li>
+</ul>
+
+<strong>障碍4：频繁触发止损，信心受挫</strong>
+<ul>
+<li><strong>对策</strong>：检查选股标准是否过于激进，或止损位设置过紧</li>
+<li><strong>心理建设</strong>：连续止损说明市场环境不佳或方法需要调整，应暂停交易</li>
+</ul>
+
+<hr>
+
+<h2>16.4 实战案例：止损止盈决策流程</h2>
+
+<h3>案例1：成功止损</h3>
+
+<blockquote><strong>背景</strong>：投资者以30元买入某制造业股票，计划仓位2万元，设定止损位-10%（27元）。</blockquote>
+<p>>
+</p>
+<blockquote><strong>过程</strong>：</blockquote>
+<blockquote>- 买入后第3天，公司发布业绩预告，净利润同比下滑50%</blockquote>
+<blockquote>- 次日股价跌停（跌至27元），触发止损位</blockquote>
+<blockquote>- 投资者犹豫："也许只是短期波动？"</blockquote>
+<blockquote>- 最终执行纪律，在27元卖出</blockquote>
+<p>>
+</p>
+<blockquote><strong>结果</strong>：</blockquote>
+<blockquote>- 卖出后股价继续下跌，1个月后跌至18元</blockquote>
+<blockquote>- 若未止损，亏损将从10%扩大至40%</blockquote>
+<blockquote>- 止损保住了大部分本金，可用于后续投资</blockquote>
+<p>>
+</p>
+<blockquote><strong>复盘</strong>：</blockquote>
+<blockquote>- 正确之处：严格执行止损，避免了深套</blockquote>
+<blockquote>- 反思之处：买入前应更关注公司业绩预告时间，或等业绩明朗后再买入</blockquote>
+
+<h3>案例2：成功止盈</h3>
+
+<blockquote><strong>背景</strong>：投资者以50元买入某医药股，目标收益率30%，采用分批止盈策略。</blockquote>
+<p>>
+</p>
+<blockquote><strong>过程</strong>：</blockquote>
+<blockquote>- 3个月后，股价涨至65元（+30%），达到第一目标</blockquote>
+<blockquote>- 卖出50%仓位（收回本金+部分利润）</blockquote>
+<blockquote>- 股价继续上涨至78元（再涨20%），卖出30%仓位</blockquote>
+<blockquote>- 剩余20%仓位继续持有，设移动止盈位70元</blockquote>
+<blockquote>- 股价最高涨至85元后回落至70元，触发移动止盈，卖出剩余仓位</blockquote>
+<p>>
+</p>
+<blockquote><strong>结果</strong>：</blockquote>
+<blockquote>- 综合卖出均价约72元，综合收益率约44%</blockquote>
+<blockquote>- 虽然没有卖在最高点85元，但锁定了大部分利润</blockquote>
+<blockquote>- 若持有不动，股价后续回落至55元，盈利大幅缩水</blockquote>
+<p>>
+</p>
+<blockquote><strong>复盘</strong>：</blockquote>
+<blockquote>- 分批止盈策略成功平衡了利润锁定和上涨空间</blockquote>
+<blockquote>- 移动止盈保护了剩余仓位的利润</blockquote>
+
+<h3>案例3：止损后反弹（正确但痛苦）</h3>
+
+<blockquote><strong>背景</strong>：投资者以40元买入某科技股，止损位36元（-10%）。</blockquote>
+<p>>
+</p>
+<blockquote><strong>过程</strong>：</blockquote>
+<blockquote>- 买入后股价跌至36元，触发止损，卖出</blockquote>
+<blockquote>- 卖出后次日，公司发布利好公告，股价反弹至45元</blockquote>
+<blockquote>- 投资者极度后悔："如果不止损，现在反而盈利了"</blockquote>
+<p>>
+</p>
+<blockquote><strong>分析</strong>：</blockquote>
+<blockquote>- 从结果看，止损是"错误"的</blockquote>
+<blockquote>- 但从过程看，止损是"正确"的（基于当时信息的最优决策）</blockquote>
+<blockquote>- 没有人能预知利好公告，若不止损，股价可能继续跌至30元</blockquote>
+<p>>
+</p>
+<blockquote><strong>启示</strong>：</blockquote>
+<blockquote>- 止损不可能100%正确，允许"卖飞"</blockquote>
+<blockquote>- 纪律的价值在于长期保护本金，单次结果不重要</blockquote>
+<blockquote>- 若因害怕"卖飞"而不止损，终将遭遇毁灭性亏损</blockquote>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>止损是生命线</strong>：亏损越深回本越难，-50%需要+100%才能回本</li>
+<li><strong>三种止损法</strong>：百分比止损（简单）、技术位止损（合理）、基本面止损（本质）</li>
+<li><strong>三种止盈法</strong>：目标止盈（明确）、分批止盈（推荐）、移动止盈（灵活）</li>
+<li><strong>执行纪律</strong>：买入前设定止损止盈，机械执行，不犹豫</li>
+<li><strong>克服情绪</strong>：舍不得卖、想再等等、后悔卖飞，都是人性弱点，需用纪律克服</li>
+<li><strong>核心原则</strong>：截断亏损，让利润奔跑；宁可小亏，不可大亏；宁可卖飞，不可套牢</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第15章-资金管理铁律.html" class="nav-btn">← 上一章：第15章-资金管理铁律</a><a href="第17章-分散投资与对冲.html" class="nav-btn">下一章：第17章-分散投资与对冲 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

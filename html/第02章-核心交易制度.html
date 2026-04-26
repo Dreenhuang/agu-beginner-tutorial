@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第02章-核心交易制度 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html" class="active">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第2章：核心交易制度</h1>
+
+<h2>2.1 交易时间与节假日安排</h2>
+
+<h3>2.1.1 正常交易时间</h3>
+
+<p>A股实行<strong>集合竞价+连续竞价</strong>的交易机制，具体时间安排如下：
+</p>
+
+<table>
+<thead>
+<tr><th>时段</th><th>时间</th><th>交易类型</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>早盘集合竞价</td><td>9:15 - 9:25</td><td>集合竞价</td><td>9:15-9:20可撤单，9:20-9:25不可撤单</td></tr>
+<tr><td>开盘连续竞价</td><td>9:30 - 11:30</td><td>连续竞价</td><td>正常交易时段</td></tr>
+<tr><td>午间休市</td><td>11:30 - 13:00</td><td>—</td><td>不接受委托（部分券商可提前挂单）</td></tr>
+<tr><td>下午连续竞价</td><td>13:00 - 14:57</td><td>连续竞价</td><td>正常交易时段</td></tr>
+<tr><td>尾盘集合竞价</td><td>14:57 - 15:00</td><td>集合竞价</td><td>深市、创业板、科创板适用；沪市为连续竞价至15:00</td></tr>
+</tbody>
+</table>
+
+<strong>关键时间点</strong>：
+<ul>
+<li><strong>9:15</strong>：开始接受委托，可看到隔夜挂单和早盘意向</li>
+<li><strong>9:25</strong>：产生开盘价，成交量最大，反映市场对开盘价的共识</li>
+<li><strong>9:30</strong>：正式开盘，价格波动最剧烈</li>
+<li><strong>14:57</strong>：深市进入尾盘集合竞价，收盘价在此确定</li>
+</ul>
+
+<h3>2.1.2 节假日安排</h3>
+
+<p>A股遵循<strong>中国大陆法定节假日</strong>休市，具体包括：
+</p>
+<ul>
+<li>元旦、春节、清明节、劳动节、端午节、中秋节、国庆节</li>
+<li>周末（周六、周日）休市</li>
+<li>若节假日与周末连休，可能形成较长休市期</li>
+</ul>
+
+<strong>新手提示</strong>：
+<ul>
+<li>长假前市场通常交投清淡，大资金可能提前避险</li>
+<li>关注交易所每年底发布的次年休市安排</li>
+<li>美股、港股在A股休市时仍可能大幅波动，影响A股节后开盘</li>
+</ul>
+
+<hr>
+
+<h2>2.2 T+1交易制度与T+2资金交割</h2>
+
+<h3>2.2.1 T+1交易制度</h3>
+
+<strong>定义</strong>：当日（T日）买入的股票，必须等到<strong>下一个交易日（T+1日）</strong>才能卖出。
+
+<strong>核心影响</strong>：
+<ul>
+<li>当日买入后无法纠错：如果买入后股价大跌，当天只能看着，无法卖出止损</li>
+<li>抑制过度投机：无法日内频繁买卖（即"做T"需有底仓）</li>
+<li>与美股T+0形成鲜明对比</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>小王在周一以10元/股买入1000股某股票，当日收盘跌至9.5元。由于T+1限制，小王周一无法卖出，只能等到周二开盘后才能卖出。若周二继续下跌至9元，小王将承受更大损失。</blockquote>
+
+<h3>2.2.2 T+2资金交割</h3>
+
+<strong>定义</strong>：卖出股票后，资金<strong>T+1日可用</strong>（可以买股票），<strong>T+2日可取</strong>（可以转出到银行卡）。
+
+<table>
+<thead>
+<tr><th>时间</th><th>股票状态</th><th>资金状态</th></tr>
+</thead>
+<tbody>
+<tr><td>T日（周一）</td><td>买入股票，当日持仓</td><td>资金冻结</td></tr>
+<tr><td>T+1日（周二）</td><td>可卖出</td><td>卖出资金可用（可再买股）</td></tr>
+<tr><td>T+2日（周三）</td><td>—</td><td>卖出资金可取（可转银行）</td></tr>
+</tbody>
+</table>
+
+<strong>新手提示</strong>：
+<ul>
+<li>卖出股票后当天不能提现，需规划好资金使用</li>
+<li>"可用资金"和"可取资金"在券商APP中通常分开显示</li>
+</ul>
+
+<hr>
+
+<h2>2.3 交易单位：1手=100股</h2>
+
+<h3>2.3.1 基本规则</h3>
+
+<ul>
+<li><strong>买入</strong>：必须以<strong>100股（1手）的整数倍</strong>进行申报</li>
+<li><strong>卖出</strong>：可以零股卖出（如持有150股，可以一次性卖出150股）</li>
+<li><strong>最小变动单位</strong>：股票价格最小变动单位为<strong>0.01元</strong>（即1分钱）</li>
+</ul>
+
+<h3>2.3.2 计算实例</h3>
+
+<strong>实例1：买入成本计算</strong>
+<blockquote>某股票现价15.68元/股，买入1手（100股）：</blockquote>
+<blockquote>- 股票金额：15.68 × 100 = 1,568元</blockquote>
+<blockquote>- 佣金（假设万2.5，最低5元）：1,568 × 0.025% = 0.39元 → 按最低5元收取</blockquote>
+<blockquote>- 过户费（沪市，万0.1）：1,568 × 0.001% = 0.016元 → 约0.02元</blockquote>
+<blockquote>- <strong>总成本</strong>：1,568 + 5 + 0.02 = <strong>1,573.02元</strong></blockquote>
+
+<strong>实例2：卖出收入计算</strong>
+<blockquote>持有上述股票，以16.50元/股卖出1手：</blockquote>
+<blockquote>- 股票金额：16.50 × 100 = 1,650元</blockquote>
+<blockquote>- 佣金：1,650 × 0.025% = 0.41元 → 按最低5元收取</blockquote>
+<blockquote>- 印花税（卖出单边，千0.5）：1,650 × 0.05% = 0.825元</blockquote>
+<blockquote>- 过户费：1,650 × 0.001% = 0.017元 → 约0.02元</blockquote>
+<blockquote>- <strong>净收入</strong>：1,650 - 5 - 0.825 - 0.02 = <strong>1,644.16元</strong></blockquote>
+<blockquote>- <strong>实际盈利</strong>：1,644.16 - 1,573.02 = <strong>71.14元</strong></blockquote>
+<blockquote>- <strong>收益率</strong>：71.14 / 1,573.02 = <strong>4.52%</strong></blockquote>
+
+<hr>
+
+<h2>2.4 涨跌幅限制</h2>
+
+<h3>2.4.1 各板块涨跌幅规则</h3>
+
+<table>
+<thead>
+<tr><th>板块/类型</th><th>涨跌幅限制</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>主板（60/00开头）</td><td>±10%</td><td>相对于上一交易日收盘价</td></tr>
+<tr><td>创业板（30开头）</td><td>±20%</td><td>波动更大，风险更高</td></tr>
+<tr><td>科创板（688开头）</td><td>±20%</td><td>上市前5日无涨跌幅限制</td></tr>
+<tr><td>北交所（8开头）</td><td>±30%</td><td>波动最大</td></tr>
+<tr><td>ST/*ST股票</td><td>±5%</td><td>风险警示股票</td></tr>
+<tr><td>新股上市首日</td><td>特殊规则</td><td>主板±44%，创业板/科创板前5日无限制</td></tr>
+</tbody>
+</table>
+
+<h3>2.4.2 涨跌停板机制</h3>
+
+<strong>涨停</strong>：股价达到当日涨幅上限，停止上涨。
+<strong>跌停</strong>：股价达到当日跌幅上限，停止下跌。
+
+<strong>封涨停/封跌停</strong>：
+<ul>
+<li>当买盘（涨停价）或卖盘（跌停价）堆积大量挂单，使价格维持在涨跌停价位</li>
+<li>"封单量"越大，说明封板越牢固</li>
+</ul>
+
+<strong>新手提示</strong>：
+<ul>
+<li>不要追涨涨停板股票，风险极高</li>
+<li>不要抄底跌停板股票，可能连续跌停</li>
+<li>涨跌停是A股特色机制，与成熟市场不同</li>
+</ul>
+
+<hr>
+
+<h2>2.5 集合竞价、连续竞价、尾盘竞价规则</h2>
+
+<h3>2.5.1 集合竞价</h3>
+
+<strong>定义</strong>：在特定时间段内，接受所有买卖申报，按照"最大成交量原则"产生一个统一成交价的交易方式。
+
+<strong>原则</strong>：
+<ul>
+<li>可实现最大成交量的价格</li>
+<li>高于该价格的买入申报和低于该价格的卖出申报全部成交</li>
+<li>等于该价格的买入或卖出申报，根据申报量多少决定</li>
+</ul>
+
+<strong>早盘集合竞价（9:15-9:25）</strong>：
+<ul>
+<li>9:15-9:20：可挂单、可撤单（容易出现虚假申报）</li>
+<li>9:20-9:25：可挂单、<strong>不可撤单</strong>（报价趋于真实）</li>
+<li>9:25：产生开盘价</li>
+</ul>
+
+<strong>尾盘集合竞价（深市/创业板/科创板，14:57-15:00）</strong>：
+<ul>
+<li>可挂单、不可撤单</li>
+<li>15:00产生收盘价</li>
+</ul>
+
+<h3>2.5.2 连续竞价</h3>
+
+<strong>定义</strong>：在交易时段内，对每一笔买卖申报进行连续撮合，遵循"价格优先、时间优先"原则。
+
+<strong>撮合原则</strong>：
+<ul>
+<li><strong>价格优先</strong>：买入时，出价高者优先成交；卖出时，出价低者优先成交</li>
+<li><strong>时间优先</strong>：同价位申报，先申报者优先成交</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>某股票当前卖一价10.00元，卖二价10.01元。</blockquote>
+<blockquote>- 投资者A以10.02元买入100股 → 立即与卖一10.00元成交（实际成交价10.00元）</blockquote>
+<blockquote>- 投资者B以10.00元买入100股 → 排在投资者A后面，若卖一只有100股，则A成交，B等待</blockquote>
+
+<hr>
+
+<h2>2.6 停牌/复牌、临时停牌机制</h2>
+
+<h3>2.6.1 停牌</h3>
+
+<strong>定义</strong>：股票暂停交易，投资者无法买卖。
+
+<strong>常见停牌原因</strong>：
+<ul>
+<li>重大资产重组</li>
+<li>发布重大公告（如年报、重大合同）</li>
+<li>股价异常波动（连续涨跌停）</li>
+<li>涉嫌违法违规被调查</li>
+<li>退市整理期</li>
+</ul>
+
+<h3>2.6.2 临时停牌</h3>
+
+<strong>盘中临时停牌</strong>：
+<ul>
+<li>无涨跌幅限制的股票（如新股上市首日），盘中较开盘价首次涨跌达到或超过30%、60%，各停牌10分钟</li>
+<li>其他异常波动情形</li>
+</ul>
+
+<strong>新手提示</strong>：
+<ul>
+<li>停牌期间资金被锁定，无法卖出</li>
+<li>长期停牌（如重组）存在不确定性，可能利好也可能利空</li>
+<li>复牌后股价可能大幅波动，需提前做好准备</li>
+</ul>
+
+<hr>
+
+<h2>2.7 大宗交易与盘口语言基础</h2>
+
+<h3>2.7.1 大宗交易</h3>
+
+<strong>定义</strong>：单笔交易数量或金额达到规定门槛，可在收盘后进行协议交易。
+
+<strong>门槛</strong>：
+<ul>
+<li>A股：单笔交易数量不低于30万股，或交易金额不低于200万元</li>
+</ul>
+
+<strong>特点</strong>：
+<ul>
+<li>交易价格可在当日涨跌幅限制内协商确定</li>
+<li>不纳入实时行情，收盘后统一披露</li>
+<li>多为机构投资者之间的大额交易</li>
+</ul>
+
+<h3>2.7.2 盘口语言基础</h3>
+
+<strong>五档盘口</strong>：行情软件显示的买卖各5个价位的挂单情况。
+
+<pre><code>卖五  10.08   523手
+<p>卖四  10.07   312手
+卖三  10.06   891手
+卖二  10.05   156手
+卖一  10.04   234手  ← 当前最低卖价
+</p>
+<hr>
+<p>买一  10.03   445手  ← 当前最高买价
+买二  10.02   678手
+买三  10.01   123手
+买四  10.00   890手
+买五   9.99   234手
+</p>
+</code></pre>
+
+<strong>关键指标</strong>：
+<ul>
+<li><strong>买卖价差（Spread）</strong>：卖一价 - 买一价，价差越小流动性越好</li>
+<li><strong>挂单量</strong>：观察大单是挂在买方还是卖方</li>
+<li><strong>内外盘</strong>：内盘（主动卖出）vs 外盘（主动买入），反映买卖力量对比</li>
+</ul>
+
+<strong>新手提示</strong>：
+<ul>
+<li>盘口分析属于短线技巧，新手浅尝辄止即可</li>
+<li>不要过度解读盘口信号，容易被主力制造的假象误导</li>
+<li>谨慎型投资者更应关注基本面而非盘口波动</li>
+</ul>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>交易时间</strong>：9:30-11:30，13:00-15:00，集合竞价时段需特别关注</li>
+<li><strong>T+1制度</strong>：当日买入次日才能卖出，买入决策需格外谨慎</li>
+<li><strong>交易单位</strong>：1手=100股，买入必须为整数手</li>
+<li><strong>涨跌幅</strong>：主板±10%，ST±5%，创业板/科创板±20%</li>
+<li><strong>竞价规则</strong>：集合竞价定开盘价，连续竞价遵循价格优先、时间优先</li>
+<li><strong>停牌风险</strong>：可能导致资金长期锁定，新手应提前了解停牌规则</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第01章-A股市场概览.html" class="nav-btn">← 上一章：第01章-A股市场概览</a><a href="第03章-交易成本与费用.html" class="nav-btn">下一章：第03章-交易成本与费用 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第01章-A股市场概览 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html" class="active">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第1章：A股市场概览</h1>
+
+<h2>1.1 什么是A股</h2>
+
+<strong>A股</strong>（A-share）是指在中国境内注册的公司发行、在境内证券交易所上市交易、以人民币标明面值、供境内机构和个人以人民币认购和交易的股票。与之相对的是：
+
+<ul>
+<li><strong>B股</strong>：以外币认购和交易（上海B股以美元计价，深圳B股以港币计价）</li>
+<li><strong>H股</strong>：注册地在内地、上市地在香港的外资股</li>
+<li><strong>N股/S股</strong>：分别在美国纽约和新加坡上市的中国公司股票</li>
+</ul>
+
+<strong>核心特征</strong>：
+<ul>
+<li>人民币计价与交易</li>
+<li>T+1交易制度（当日买入次日才能卖出）</li>
+<li>设有涨跌幅限制</li>
+<li>散户投资者占比较高（与成熟市场以机构为主不同）</li>
+</ul>
+
+<hr>
+
+<h2>1.2 市场参与者结构与角色</h2>
+
+<p>A股市场是一个复杂的生态系统，理解各参与者的角色和行为模式，是新手建立市场认知的第一步。
+</p>
+
+<h3>1.2.1 个人投资者（散户）</h3>
+
+<strong>定义</strong>：以个人名义开户并进行股票交易的投资者，资金规模相对较小，决策自主。
+
+<strong>特征</strong>：
+<ul>
+<li>占A股账户总数的99%以上，但持股市值占比约30%</li>
+<li>交易频繁，换手率高，贡献市场大部分成交量</li>
+<li>信息获取能力有限，容易受情绪和市场热点影响</li>
+<li>典型行为：追涨杀跌、频繁交易、偏好小盘股和题材股</li>
+</ul>
+
+<strong>新手定位</strong>：作为散户，要清醒认识自身劣势（信息、工具、专业度），建立"打不过就加入"或"避其锋芒"的策略思维。
+
+<h3>1.2.2 机构投资者</h3>
+
+<table>
+<thead>
+<tr><th>机构类型</th><th>定义</th><th>投资特征</th><th>对散户启示</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>公募基金</strong></td><td>向大众募集资金，由专业基金经理管理</td><td>投资范围受限、持仓定期披露、偏好大盘蓝筹</td><td>可参考其重仓股作为选股线索</td></tr>
+<tr><td><strong>私募基金</strong></td><td>向合格投资者非公开募集资金</td><td>策略灵活、持仓不公开、风险收益较高</td><td>难以跟踪，了解即可</td></tr>
+<tr><td><strong>保险资金</strong></td><td>保险公司运用保费收入进行投资</td><td>极度稳健、偏好高股息大盘股、长期持有</td><td>学习其稳健配置思路</td></tr>
+<tr><td><strong>社保基金</strong></td><td>国家社会保障储备基金</td><td>安全性第一、长期价值投资、逆周期布局</td><td>关注其持仓作为"国家队"信号</td></tr>
+<tr><td><strong>券商自营/资管</strong></td><td>证券公司自有资金或代客理财</td><td>研究能力强、信息优势明显</td><td>参考其研报但需独立判断</td></tr>
+<tr><td><strong>QFII/RQFII</strong></td><td>合格境外机构投资者</td><td>价值投资理念、偏好行业龙头、长期视角</td><td>学习其投资逻辑</td></tr>
+<tr><td><strong>北向资金</strong></td><td>通过沪深港通流入的香港及海外资金</td><td>被称为"聪明钱"、对大盘影响显著</td><td>关注其每日流向作为市场情绪参考</td></tr>
+</tbody>
+</table>
+
+<h3>1.2.3 监管机构</h3>
+
+<strong>中国证监会（CSRC）</strong>：
+<ul>
+<li>证券期货市场最高监管机构</li>
+<li>负责制定规则、审核IPO、查处违法违规行为</li>
+<li>新手应关注其发布的政策文件和风险提示</li>
+</ul>
+
+<strong>沪深交易所</strong>：
+<ul>
+<li>上海证券交易所（SSE）：主板+科创板</li>
+<li>深圳证券交易所（SZSE）：主板+创业板</li>
+<li>负责日常交易监管、信息披露审核</li>
+</ul>
+
+<strong>中国证券业协会</strong>：行业自律组织，制定行业规范。
+
+<h3>1.2.4 中介机构</h3>
+
+<ul>
+<li><strong>证券公司（券商）</strong>：提供开户、交易通道、研究服务</li>
+<li><strong>会计师事务所</strong>：审计上市公司财务报表（如四大：普华永道、德勤、安永、毕马威）</li>
+<li><strong>律师事务所</strong>：为IPO、重组等提供法律服务</li>
+<li><strong>资产评估机构</strong>：对资产价值进行评估</li>
+</ul>
+
+<hr>
+
+<h2>1.3 上交所/深交所/北交所区别与定位</h2>
+
+<table>
+<thead>
+<tr><th>维度</th><th>上海证券交易所</th><th>深圳证券交易所</th><th>北京证券交易所</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>成立时间</strong></td><td>1990年</td><td>1990年</td><td>2021年</td></tr>
+<tr><td><strong>定位</strong></td><td>大盘蓝筹、国民经济支柱企业</td><td>成长型、创新型企业</td><td>创新型中小企业、专精特新</td></tr>
+<tr><td><strong>主要板块</strong></td><td>主板、科创板</td><td>主板、创业板</td><td>北交所板块</td></tr>
+<tr><td><strong>股票代码</strong></td><td>60开头（主板）、688开头（科创板）</td><td>00开头（主板）、30开头（创业板）</td><td>8开头</td></tr>
+<tr><td><strong>上市门槛</strong></td><td>最高</td><td>中等</td><td>相对较低</td></tr>
+<tr><td><strong>投资者门槛</strong></td><td>主板无门槛，科创板50万+2年经验</td><td>主板无门槛，创业板10万+2年经验</td><td>50万+2年经验</td></tr>
+<tr><td><strong>涨跌幅限制</strong></td><td>主板10%，科创板20%</td><td>主板10%，创业板20%</td><td>30%</td></tr>
+</tbody>
+</table>
+
+<strong>新手建议</strong>：
+<ul>
+<li>初期只参与<strong>主板市场</strong>（代码60、00开头），波动相对较小</li>
+<li>科创板、创业板、北交所风险较高，需满足资产和经验门槛后方可开通</li>
+<li>不了解的规则不碰，不清楚的板块不进</li>
+</ul>
+
+<hr>
+
+<h2>1.4 主板、创业板、科创板、北交所、ST/*ST股</h2>
+
+<h3>1.4.1 各板块核心差异</h3>
+
+<table>
+<thead>
+<tr><th>板块</th><th>涨跌幅</th><th>准入门槛</th><th>风险等级</th><th>适合人群</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>主板</strong></td><td>±10%</td><td>无</td><td>中等</td><td>所有投资者</td></tr>
+<tr><td><strong>创业板</strong></td><td>±20%</td><td>10万+2年</td><td>较高</td><td>有经验者</td></tr>
+<tr><td><strong>科创板</strong></td><td>±20%</td><td>50万+2年</td><td>高</td><td>专业投资者</td></tr>
+<tr><td><strong>北交所</strong></td><td>±30%</td><td>50万+2年</td><td>很高</td><td>专业投资者</td></tr>
+<tr><td><strong>ST/*ST</strong></td><td>±5%</td><td>无（需签风险书）</td><td>极高</td><td>不建议新手</td></tr>
+</tbody>
+</table>
+
+<h3>1.4.2 ST与*ST股票</h3>
+
+<strong>ST</strong>（Special Treatment）：对财务状况异常或其他状况异常的上市公司股票进行特别处理。
+
+<strong>触发条件</strong>：
+<ul>
+<li>连续两年亏损</li>
+<li>每股净资产低于面值</li>
+<li>审计报告被出具无法表示意见或否定意见</li>
+<li>其他重大风险情形</li>
+</ul>
+
+<strong>*ST</strong>：存在退市风险警示，比ST更严重，可能面临退市。
+
+<strong>交易规则</strong>：
+<ul>
+<li>涨跌幅限制为±5%</li>
+<li>股票名称前加"ST"或"*ST"标识</li>
+<li>买入需签署风险揭示书</li>
+</ul>
+
+<strong>新手戒律</strong>：<strong>坚决不碰ST/*ST股票</strong>，即使有人推荐"重组预期"、"摘帽行情"，也不要参与。
+
+<hr>
+
+<h2>1.5 核心指数认知</h2>
+
+<p>股票指数是衡量市场整体表现的重要工具，新手必须学会看指数而非只看个股。
+</p>
+
+<h3>1.5.1 主要指数详解</h3>
+
+<strong>上证指数（000001）</strong>：
+<ul>
+<li>全称：上海证券综合指数</li>
+<li>成分：上海证券交易所全部上市股票</li>
+<li>特点：以总市值加权，受大盘股（尤其是金融股）影响大</li>
+<li>参考意义：判断沪市整体冷暖，但存在"失真"现象</li>
+</ul>
+
+<strong>沪深300指数（000300/399300）</strong>：
+<ul>
+<li>成分：沪深两市规模最大、流动性最好的300只股票</li>
+<li>特点：覆盖两市约60%市值，代表性强</li>
+<li>参考意义：<strong>A股最重要基准指数</strong>，基金业绩常以此为比较基准</li>
+<li>适合：作为市场"温度计"和定投标的</li>
+</ul>
+
+<strong>上证50指数（000016）</strong>：
+<ul>
+<li>成分：沪市规模最大、流动性最好的50只龙头股</li>
+<li>特点：金融、消费、能源等大盘蓝筹为主</li>
+<li>参考意义：代表"核心资产"走势</li>
+<li>适合：稳健型投资者关注</li>
+</ul>
+
+<strong>中证红利指数（000922）</strong>：
+<ul>
+<li>成分：沪深两市现金股息率高、分红稳定的100只股票</li>
+<li>特点：高股息、低估值、防御性强</li>
+<li>参考意义：适合谨慎型投资者作为选股池参考</li>
+</ul>
+
+<strong>创业板指（399006）</strong>：
+<ul>
+<li>成分：创业板市值最大、流动性最好的100只股票</li>
+<li>特点：科技、医药、新能源等成长型企业为主</li>
+<li>参考意义：反映成长股整体表现，波动较大</li>
+</ul>
+
+<h3>1.5.2 指数使用实例</h3>
+
+<strong>实例：判断市场环境</strong>
+
+<p>假设某日收盘数据：
+</p>
+<ul>
+<li>上证指数：+0.5%</li>
+<li>沪深300：+1.2%</li>
+<li>创业板指：-0.8%</li>
+</ul>
+
+<strong>解读</strong>：大盘蓝筹上涨，中小创下跌，呈现"沪强深弱"、"大强小弱"的结构性行情。此时若持有大盘蓝筹股可能盈利，持有小盘股可能亏损。
+
+<strong>新手要点</strong>：
+<ul>
+<li>每天开盘前先看隔夜美股、早盘北向资金流向</li>
+<li>收盘后关注主要指数涨跌幅和成交量</li>
+<li>不要只看上证指数，沪深300更具代表性</li>
+<li>指数是判断"天气"的工具，晴天多出门（加仓），雨天少出门（减仓）</li>
+</ul>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li>A股是人民币计价、境内交易的股票市场，具有鲜明的散户特征和政策市特点</li>
+<li>理解市场参与者结构，认清散户的优劣势</li>
+<li>主板是最适合新手的板块，其他板块需满足门槛且风险更高</li>
+<li>学会看指数判断市场整体环境，不要只看个股涨跌</li>
+<li><strong>核心原则</strong>：不懂不碰，先学规则再入场</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第02章-核心交易制度.html" class="nav-btn">下一章：第02章-核心交易制度 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

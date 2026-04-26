@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第10章-行业与公司分析 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html" class="active">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第10章：行业与公司分析</h1>
+
+<h2>10.1 行业分类与周期特性</h2>
+
+<h3>10.1.1 A股主要行业分类</h3>
+
+<p>A股上市公司按行业可分为以下几大类，不同行业具有截然不同的投资特性和风险收益特征。
+</p>
+
+<table>
+<thead>
+<tr><th>行业大类</th><th>细分行业</th><th>周期特性</th><th>风险等级</th><th>适合投资者</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>消费</strong></td><td>白酒、食品饮料、家电、服装</td><td>弱周期</td><td>低-中</td><td>稳健型、新手</td></tr>
+<tr><td><strong>医药</strong></td><td>创新药、医疗器械、中药、CXO</td><td>弱周期</td><td>中</td><td>稳健型</td></tr>
+<tr><td><strong>金融</strong></td><td>银行、保险、证券</td><td>顺周期</td><td>中</td><td>稳健型（银行）</td></tr>
+<tr><td><strong>科技</strong></td><td>半导体、软件、通信、电子</td><td>成长型</td><td>高</td><td>激进型</td></tr>
+<tr><td><strong>新能源</strong></td><td>光伏、锂电、风电、储能</td><td>成长型</td><td>高</td><td>激进型</td></tr>
+<tr><td><strong>周期</strong></td><td>钢铁、煤炭、化工、有色、航运</td><td>强周期</td><td>高</td><td>专业型</td></tr>
+<tr><td><strong>基建地产</strong></td><td>建筑、建材、房地产</td><td>强周期</td><td>高</td><td>专业型</td></tr>
+<tr><td><strong>公用事业</strong></td><td>电力、水务、燃气、高速</td><td>防御型</td><td>低</td><td>保守型</td></tr>
+</tbody>
+</table>
+
+<h3>10.1.2 行业周期特性详解</h3>
+
+<strong>1. 弱周期行业（防御型）</strong>
+
+<strong>特征</strong>：
+<ul>
+<li>需求相对稳定，不受经济周期大幅影响</li>
+<li>业绩波动小，现金流稳定</li>
+<li>适合长期持有，熊市抗跌</li>
+</ul>
+
+<strong>代表行业</strong>：
+<ul>
+<li><strong>食品饮料</strong>：人们总要吃饭喝酒，需求刚性</li>
+<li><strong>医药</strong>：医疗需求不受经济周期影响</li>
+<li><strong>公用事业</strong>：水电气是生活必需品</li>
+</ul>
+
+<strong>投资要点</strong>：
+<ul>
+<li>关注品牌力和定价权</li>
+<li>估值合理时买入，长期持有</li>
+<li>适合作为投资组合的"压舱石"</li>
+</ul>
+
+<strong>2. 顺周期行业</strong>
+
+<strong>特征</strong>：
+<ul>
+<li>业绩与经济周期正相关</li>
+<li>经济好时业绩爆发，经济差时业绩下滑</li>
+<li>股价波动大，适合周期底部买入</li>
+</ul>
+
+<strong>代表行业</strong>：
+<ul>
+<li><strong>银行</strong>：经济好则信贷需求旺、坏账少</li>
+<li><strong>建材</strong>：房地产和基建的景气度决定需求</li>
+<li><strong>可选消费</strong>：汽车、家电等，经济好时消费意愿强</li>
+</ul>
+
+<strong>投资要点</strong>：
+<ul>
+<li>判断经济周期位置（扩张期还是收缩期）</li>
+<li>周期底部PE高（盈利差）、周期顶部PE低（盈利好），PE具有欺骗性</li>
+<li>需用PB、市净率等辅助判断</li>
+</ul>
+
+<strong>3. 成长型行业</strong>
+
+<strong>特征</strong>：
+<ul>
+<li>行业处于快速扩张期，增速高</li>
+<li>技术迭代快，竞争格局不稳定</li>
+<li>股价波动大，估值通常较高</li>
+</ul>
+
+<strong>代表行业</strong>：
+<ul>
+<li><strong>半导体</strong>：国产替代空间大，但技术门槛高</li>
+<li><strong>新能源</strong>：政策驱动+技术进步，但产能过剩风险</li>
+<li><strong>创新药</strong>：研发周期长，失败风险高</li>
+</ul>
+
+<strong>投资要点</strong>：
+<ul>
+<li>关注技术路线和竞争格局变化</li>
+<li>高估值需要高增速支撑</li>
+<li>不适合重仓，适合小仓位配置</li>
+</ul>
+
+<strong>4. 强周期行业</strong>
+
+<strong>特征</strong>：
+<ul>
+<li>产品价格剧烈波动，导致业绩大起大落</li>
+<li>股价与商品价格高度相关</li>
+<li>投资难度极高，时机判断至关重要</li>
+</ul>
+
+<strong>代表行业</strong>：
+<ul>
+<li><strong>煤炭、钢铁、有色</strong>：大宗商品价格决定盈利</li>
+<li><strong>航运</strong>：运价指数（BDI）波动巨大</li>
+<li><strong>化工</strong>：原材料和产品价格双波动</li>
+</ul>
+
+<strong>投资要点</strong>：
+<ul>
+<li>新手建议回避</li>
+<li>若参与，需在周期底部、行业亏损时买入</li>
+<li>周期顶部、业绩最好时卖出（反人性）</li>
+</ul>
+
+<hr>
+
+<h2>10.2 行业生命周期与竞争格局</h2>
+
+<h3>10.2.1 行业生命周期</h3>
+
+<p>每个行业都经历从诞生到衰退的过程，不同阶段投资逻辑截然不同。
+</p>
+
+<pre><code>导入期 → 成长期 → 成熟期 → 衰退期
+<p>（高风险） （高成长） （稳定现金流） （回避）
+</p>
+</code></pre>
+
+<table>
+<thead>
+<tr><th>阶段</th><th>特征</th><th>典型行业</th><th>投资策略</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>导入期</strong></td><td>技术不成熟，市场需求小，企业大量亏损</td><td>早期人工智能、量子计算</td><td>观望，等待技术成熟</td></tr>
+<tr><td><strong>成长期</strong></td><td>需求爆发，渗透率快速提升，龙头崛起</td><td>2015-2020年的新能源汽车</td><td>投资龙头，享受成长</td></tr>
+<tr><td><strong>成熟期</strong></td><td>增速放缓，竞争格局稳定，现金流充裕</td><td>白酒、家电、银行</td><td>投资龙头，收股息</td></tr>
+<tr><td><strong>衰退期</strong></td><td>需求萎缩，产能过剩，企业退出</td><td>传统纺织、部分煤炭</td><td>回避</td></tr>
+</tbody>
+</table>
+
+<strong>新手建议</strong>：
+<ul>
+<li>优先选择<strong>成熟期行业</strong>的龙头企业，确定性高</li>
+<li>对成长期行业保持关注，但小仓位参与</li>
+<li>回避导入期和衰退期行业</li>
+</ul>
+
+<h3>10.2.2 竞争格局分析</h3>
+
+<strong>波特五力模型</strong>（简化版）：
+
+<table>
+<thead>
+<tr><th>力量</th><th>问题</th><th>对投资的影响</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>现有竞争者</strong></td><td>行业内竞争激烈吗？</td><td>竞争越激烈，利润率越低</td></tr>
+<tr><td><strong>潜在进入者</strong></td><td>新企业容易进入吗？</td><td>壁垒越高，现有企业越安全</td></tr>
+<tr><td><strong>替代品威胁</strong></td><td>有其他产品可以替代吗？</td><td>替代品越多，行业风险越大</td></tr>
+<tr><td><strong>买方议价能力</strong></td><td>客户能压价吗？</td><td>客户越集中、越强大，企业利润越薄</td></tr>
+<tr><td><strong>卖方议价能力</strong></td><td>供应商能涨价吗？</td><td>供应商越强势，成本压力越大</td></tr>
+</tbody>
+</table>
+
+<strong>竞争格局类型</strong>：
+
+<table>
+<thead>
+<tr><th>格局类型</th><th>特征</th><th>例子</th><th>投资价值</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>垄断/寡头</strong></td><td>1-3家企业占据绝大部分市场</td><td>白酒（茅台）、社交（腾讯）</td><td>极高</td></tr>
+<tr><td><strong>差异化竞争</strong></td><td>企业通过品牌、技术形成差异</td><td>家电（美的、格力）、医药</td><td>高</td></tr>
+<tr><td><strong>完全竞争</strong></td><td>产品同质化，价格战激烈</td><td>钢铁、煤炭、普通纺织</td><td>低</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2>10.3 公司护城河分析</h2>
+
+<h3>10.3.1 什么是护城河</h3>
+
+<strong>定义</strong>：公司抵御竞争对手、维持长期盈利能力的竞争优势，由巴菲特提出。
+
+<strong>护城河类型</strong>：
+
+<table>
+<thead>
+<tr><th>类型</th><th>含义</th><th>典型例子</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>品牌护城河</strong></td><td>强大的品牌认知度和忠诚度</td><td>茅台、可口可乐、苹果</td></tr>
+<tr><td><strong>成本护城河</strong></td><td>比竞争对手更低的成本结构</td><td>沃尔玛、比亚迪（规模效应）</td></tr>
+<tr><td><strong>网络效应</strong></td><td>用户越多，产品价值越大</td><td>微信、淘宝、滴滴</td></tr>
+<tr><td><strong>牌照/专利壁垒</strong></td><td>行政许可或技术专利保护</td><td>银行、创新药、军工</td></tr>
+<tr><td><strong>转换成本</strong></td><td>客户更换供应商成本高</td><td>办公软件、企业级SaaS</td></tr>
+<tr><td><strong>规模效应</strong></td><td>规模越大，单位成本越低</td><td>制造业龙头、快递行业</td></tr>
+</tbody>
+</table>
+
+<h3>10.3.2 护城河识别方法</h3>
+
+<strong>问题清单</strong>：
+<ol>
+<li>公司的产品/服务是否有不可替代性？</li>
+<li>客户是否愿意为公司产品支付溢价？</li>
+<li>竞争对手要多久才能追上？</li>
+<li>公司过去10年的ROE是否持续高于15%？</li>
+<li>公司的市场份额是否稳定或提升？</li>
+</ol>
+
+<strong>案例对比</strong>：
+
+<blockquote><strong>有护城河的公司</strong>：贵州茅台</blockquote>
+<blockquote>- 品牌：国酒地位，送礼首选，溢价能力强</blockquote>
+<blockquote>- 产能：离开茅台镇无法酿造，地理壁垒</blockquote>
+<blockquote>- 财务：毛利率90%+，ROE 25%+，连续20年高分红</blockquote>
+<blockquote>- 结论：护城河极深，适合长期持有</blockquote>
+<p>>
+</p>
+<blockquote><strong>护城河薄弱的公司</strong>：某普通制造企业</blockquote>
+<blockquote>- 产品：同质化严重，靠低价竞争</blockquote>
+<blockquote>- 客户：无品牌忠诚度，谁便宜买谁</blockquote>
+<blockquote>- 财务：毛利率10%，ROE 5%，盈利波动大</blockquote>
+<blockquote>- 结论：护城河浅，投资价值低</blockquote>
+
+<hr>
+
+<h2>10.4 管理层与治理结构评估</h2>
+
+<h3>10.4.1 管理层评估要点</h3>
+
+<table>
+<thead>
+<tr><th>维度</th><th>评估内容</th><th>查询方式</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>诚信记录</strong></td><td>是否有财务造假、违规减持、被监管处罚历史</td><td>证监会网站、公司公告</td></tr>
+<tr><td><strong>专业能力</strong></td><td>管理层行业经验、过往业绩</td><td>年报"董事、监事、高管"章节</td></tr>
+<tr><td><strong>稳定性</strong></td><td>核心高管是否频繁变动</td><td>历年年报对比</td></tr>
+<tr><td><strong>股权结构</strong></td><td>实控人是否清晰，股权是否过度分散</td><td>年报"股东情况"</td></tr>
+<tr><td><strong>激励制度</strong></td><td>是否有股权激励，是否与股东利益绑定</td><td>公告中的股权激励方案</td></tr>
+</tbody>
+</table>
+
+<h3>10.4.2 治理结构风险信号</h3>
+
+<strong>高危信号</strong>：
+<ul>
+<li>实控人频繁变更</li>
+<li>大股东占用上市公司资金</li>
+<li>关联交易金额巨大且定价不公允</li>
+<li>独立董事频繁投反对票或辞职</li>
+<li>审计机构频繁更换</li>
+</ul>
+
+<strong>案例</strong>：
+<blockquote>某公司大股东通过关联交易将上市公司资金转移至关联方，累计占用超10亿元。后被证监会查处，股价暴跌。</blockquote>
+<blockquote>- 预警信号：关联交易金额异常、其他应收款大幅增加</blockquote>
+<blockquote>- 启示：治理结构有问题的公司，即使业绩好也应回避</blockquote>
+
+<hr>
+
+<h2>10.5 机构持仓与股东结构分析</h2>
+
+<h3>10.5.1 机构持仓的意义</h3>
+
+<strong>定义</strong>：公募基金、保险、社保、外资等机构投资者持有的公司股份。
+
+<strong>分析要点</strong>：
+<ul>
+<li><strong>机构持仓比例</strong>：比例越高，说明专业投资者越认可</li>
+<li><strong>机构数量变化</strong>：机构数量增加，说明关注度提升</li>
+<li><strong>重仓机构</strong>：是否有知名基金或投资大师持仓</li>
+<li><strong>北向资金</strong>：外资通过沪深港通持有的股份</li>
+</ul>
+
+<h3>10.5.2 股东结构分析</h3>
+
+<table>
+<thead>
+<tr><th>股东类型</th><th>关注点</th><th>信号意义</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>大股东/实控人</strong></td><td>持股比例、质押比例、增减持</td><td>增持利好，减持利空，高质押风险大</td></tr>
+<tr><td><strong>机构投资者</strong></td><td>持仓比例、数量变化</td><td>机构增配说明看好</td></tr>
+<tr><td><strong>北向资金</strong></td><td>持股比例、近期流向</td><td>外资看好通常是好信号</td></tr>
+<tr><td><strong>散户股东</strong></td><td>股东人数变化</td><td>人数减少说明筹码集中（可能有人吸筹）</td></tr>
+</tbody>
+</table>
+
+<strong>案例</strong>：
+<blockquote>某公司股东人数从10万降至3万，但股价稳定：</blockquote>
+<blockquote>- 可能原因：机构在吸筹，散户在卖出</blockquote>
+<blockquote>- 信号意义：筹码趋于集中，后续可能有行情</blockquote>
+<blockquote>- 注意：也可能是庄股操纵，需结合其他因素判断</blockquote>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>行业分类</strong>：消费、医药偏防御，科技、周期偏进攻，新手优先防御型行业</li>
+<li><strong>行业周期</strong>：导入期观望、成长期小仓位、成熟期重仓、衰退期回避</li>
+<li><strong>竞争格局</strong>：垄断/寡头 > 差异化竞争 > 完全竞争</li>
+<li><strong>护城河</strong>：品牌、成本、网络效应、牌照壁垒是核心竞争优势</li>
+<li><strong>管理层</strong>：诚信第一，能力第二，稳定第三</li>
+<li><strong>股东结构</strong>：机构增持、股东人数减少、大股东增持是积极信号</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第09章-估值与盈利指标.html" class="nav-btn">← 上一章：第09章-估值与盈利指标</a><a href="第11章-宏观经济与政策影响.html" class="nav-btn">下一章：第11章-宏观经济与政策影响 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

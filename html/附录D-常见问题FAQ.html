@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>附录D-常见问题FAQ - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html" class="active">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>附录D：常见问题FAQ</h1>
+
+<h2>开户与交易</h2>
+
+<strong>Q1：开户需要多少钱？</strong>
+<p>A：开户本身是免费的。但买入股票需要资金，最少买入1手（100股），具体金额取决于股价。例如，股价10元的股票，最低需要1000元（不含交易成本）。
+</p>
+
+<strong>Q2：一个人可以开多个股票账户吗？</strong>
+<p>A：可以。一人最多可开3个沪A股东账户和3个深A股东账户，可以在不同券商开户。但沪A账户只能指定一家券商使用（可转指定），深A账户可在多家券商共用。
+</p>
+
+<strong>Q3：创业板、科创板怎么开通？</strong>
+<p>A：创业板需10万资产+2年交易经验；科创板和北交所需50万资产+2年交易经验。新手建议先在主板积累经验，不满足条件不要强求。
+</p>
+
+<strong>Q4：交易时间是什么？</strong>
+<p>A：工作日9:30-11:30，13:00-15:00。节假日和周末休市。9:15-9:25为早盘集合竞价，14:57-15:00为深市尾盘集合竞价。
+</p>
+
+<strong>Q5：为什么当天买入的股票不能卖出？</strong>
+<p>A：A股实行T+1制度，当日买入的股票需次日才能卖出。这是A股的特色规则，与美股T+0不同。
+</p>
+
+<h2>费用与成本</h2>
+
+<strong>Q6：交易一次股票要交多少费用？</strong>
+<p>A：主要费用包括：
+</p>
+<ul>
+<li>佣金：双向收取，通常万1-万3，最低5元</li>
+<li>印花税：卖出时收取，0.05%</li>
+<li>过户费：沪市双向收取，万0.1</li>
+</ul>
+
+<p>以1万元交易为例，买卖一次总成本约15-20元。
+</p>
+
+<strong>Q7：佣金可以降低吗？</strong>
+<p>A：可以。开户前与客户经理协商，资金量越大费率越低。互联网券商通常费率较低。
+</p>
+
+<strong>Q8：频繁交易有什么危害？</strong>
+<p>A：频繁交易会增加成本（佣金、印花税），更重要的是会增加决策失误概率。统计显示，交易越频繁，亏损概率越高。年换手率超过300%的散户，90%以上亏损。
+</p>
+
+<h2>选股与分析</h2>
+
+<strong>Q9：新手应该怎么选股？</strong>
+<p>A：新手建议：
+</p>
+<ol>
+<li>从沪深300成分股中筛选</li>
+<li>选择行业龙头、ROE>15%、PE<25倍、股息率>2%的公司</li>
+<li>避开ST股、小盘股（市值<50亿）、高负债公司</li>
+<li>优先选择消费、医药、金融等防御性行业</li>
+</ol>
+
+<strong>Q10：怎么看懂财务报表？</strong>
+<p>A：新手只需关注几个核心指标：
+</p>
+<ul>
+<li>利润表：营收增速、毛利率、扣非净利润</li>
+<li>资产负债表：资产负债率、货币资金、应收账款</li>
+<li>现金流量表：经营现金流是否为正</li>
+</ul>
+<p>不需要精通会计，抓住重点即可。
+</p>
+
+<strong>Q11：市盈率（PE）越低越好吗？</strong>
+<p>A：不是。PE低可能是因为：
+</p>
+<ul>
+<li>公司确实被低估（机会）</li>
+<li>公司业绩持续下滑（价值陷阱）</li>
+<li>行业处于衰退期（风险）</li>
+</ul>
+<p>需结合行业、成长性、历史区间综合判断。
+</p>
+
+<strong>Q12：ROE是什么意思？多少算好？</strong>
+<p>A：ROE（净资产收益率）= 净利润/净资产，反映公司为股东赚钱的能力。ROE>15%算优秀，>20%非常优秀。但需连续5年以上维持，而非单年数据。
+</p>
+
+<h2>风险与避坑</h2>
+
+<strong>Q13：ST股票可以买吗？</strong>
+<p>A：新手坚决不买。ST股票有退市风险，即使有人推荐"重组预期""摘帽行情"，也不要参与。保住本金是第一优先级。
+</p>
+
+<strong>Q14：怎么识别财务造假？</strong>
+<p>A：预警信号包括：
+</p>
+<ul>
+<li>审计意见非标准（保留意见、无法表示意见）</li>
+<li>应收账款增速远超营收增速</li>
+<li>经营现金流长期为负但净利润为正</li>
+<li>存贷双高（账上大量现金同时大量借款）</li>
+<li>毛利率异常高于同行</li>
+</ul>
+
+<strong>Q15：微信群里的"老师"推荐股票可信吗？</strong>
+<p>A：不可信。99%的荐股群是骗局，套路通常是：免费推荐→建立信任→诱导付费/接盘。记住：如果真有"必涨"的股票，对方自己买就够了，不会告诉陌生人。
+</p>
+
+<strong>Q16：可以借钱炒股吗？</strong>
+<p>A：绝对不可以。借钱炒股会放大亏损，增加心理压力，导致非理性决策。只用3年以上不用的闲置资金投资。
+</p>
+
+<h2>操作与策略</h2>
+
+<strong>Q17：应该满仓还是空仓？</strong>
+<p>A：新手建议：
+</p>
+<ul>
+<li>永远不满仓（至少保留20%现金）</li>
+<li>永远不空仓（至少保留10%仓位，保持市场感知）</li>
+<li>根据市场环境动态调整</li>
+</ul>
+
+<strong>Q18：单只股票买多少合适？</strong>
+<p>A：单只股票仓位不超过总资金的20%，单一行业不超过30%。分散投资是"免费的午餐"。
+</p>
+
+<strong>Q19：止损位设多少合理？</strong>
+<p>A：建议-10%至-15%。止损位太紧容易被正常波动洗出，太松则失去保护作用。买入前就要设定止损位，到达后机械执行。
+</p>
+
+<strong>Q20：赚了钱什么时候卖？</strong>
+<p>A：推荐分批止盈：
+</p>
+<ul>
+<li>达到目标收益（如30%），先卖50%</li>
+<li>继续上涨，再卖30%</li>
+<li>剩余20%让利润奔跑，设移动止盈</li>
+</ul>
+
+<h2>心态与学习</h2>
+
+<strong>Q21：炒股能暴富吗？</strong>
+<p>A：不能。追求暴富是亏损的根源。A股长期年化收益10%-15%已是优秀水平。稳健复利才是财富增长的真谛。
+</p>
+
+<strong>Q22：每天需要看盘吗？</strong>
+<p>A：不需要。频繁看盘容易导致情绪化交易。建议每天只看一次收盘，或每周看一次。长期投资收益来自企业价值增长，而非盯盘。
+</p>
+
+<strong>Q23：模拟炒股有意义吗？</strong>
+<p>A：非常有意义。模拟交易可以：
+</p>
+<ul>
+<li>零成本验证投资策略</li>
+<li>熟悉交易流程</li>
+<li>训练情绪管理</li>
+</ul>
+<p>建议模拟3-6个月，稳定盈利后再小额实盘。
+</p>
+
+<strong>Q24：投资需要学多久才能入门？</strong>
+<p>A：基础规则1-2周可掌握，基本面分析需要3-6个月持续学习，建立稳定的投资体系需要1-3年。投资是终身学习的过程。
+</p>
+
+<strong>Q25：推荐看什么书？</strong>
+<p>A：入门必读：
+</p>
+<ol>
+<li>《聪明的投资者》（本杰明·格雷厄姆）</li>
+<li>《财报就像一本故事书》（刘顺仁）</li>
+<li>《投资中最简单的事》（邱国鹭）</li>
+<li>《股市进阶之道》（李杰）</li>
+</ol>
+
+<hr>
+
+<strong>记住</strong>：没有愚蠢的问题，只有不敢问的困惑。投资路上，持续学习、保持谦逊、遵守纪律，是成功的关键。
+
+        <div class="chapter-nav"><a href="附录C-计算工具与模板.html" class="nav-btn">← 上一章：附录C-计算工具与模板</a><a href="附录E-谨慎型投资者终身戒律.html" class="nav-btn">下一章：附录E-谨慎型投资者终身戒律 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

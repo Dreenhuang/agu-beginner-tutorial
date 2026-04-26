@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>附录A-核心术语表 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html" class="active">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>附录A：核心术语表</h1>
+
+<h2>A股基础术语</h2>
+
+<table>
+<thead>
+<tr><th>术语</th><th>英文</th><th>定义</th></tr>
+</thead>
+<tbody>
+<tr><td>A股</td><td>A-share</td><td>在中国境内发行、以人民币交易的股票</td></tr>
+<tr><td>主板</td><td>Main Board</td><td>上交所、深交所的核心板块，上市门槛最高</td></tr>
+<tr><td>创业板</td><td>ChiNext</td><td>深交所板块，服务成长型创新创业企业</td></tr>
+<tr><td>科创板</td><td>STAR Market</td><td>上交所板块，服务科技创新企业</td></tr>
+<tr><td>北交所</td><td>BSE</td><td>北京证券交易所，服务创新型中小企业</td></tr>
+<tr><td>ST股票</td><td>Special Treatment</td><td>财务状况异常的特别处理股票</td></tr>
+<tr><td><em>ST股票</td><td></em>ST</td><td>存在退市风险警示的股票</td></tr>
+<tr><td>T+1</td><td>T+1 Settlement</td><td>当日买入次日才能卖出的交易制度</td></tr>
+<tr><td>涨跌幅限制</td><td>Price Limit</td><td>单日股价波动幅度限制（主板±10%，创业板±20%）</td></tr>
+<tr><td>集合竞价</td><td>Call Auction</td><td>特定时段内集中撮合的交易方式</td></tr>
+<tr><td>连续竞价</td><td>Continuous Auction</td><td>交易时段内连续撮合的交易方式</td></tr>
+<tr><td>停牌</td><td>Trading Halt</td><td>股票暂停交易</td></tr>
+<tr><td>复牌</td><td>Resume Trading</td><td>股票恢复交易</td></tr>
+<tr><td>退市</td><td>Delisting</td><td>股票终止上市交易</td></tr>
+</tbody>
+</table>
+
+<h2>交易术语</h2>
+
+<table>
+<thead>
+<tr><th>术语</th><th>英文</th><th>定义</th></tr>
+</thead>
+<tbody>
+<tr><td>佣金</td><td>Commission</td><td>券商收取的交易服务费</td></tr>
+<tr><td>印花税</td><td>Stamp Tax</td><td>卖出股票时缴纳的税费（0.05%）</td></tr>
+<tr><td>过户费</td><td>Transfer Fee</td><td>股票过户时收取的费用</td></tr>
+<tr><td>一手</td><td>One Lot</td><td>100股，最小交易单位</td></tr>
+<tr><td>多头</td><td>Long Position</td><td>买入股票，期待上涨</td></tr>
+<tr><td>空头</td><td>Short Position</td><td>借股票卖出，期待下跌（A股个人投资者受限）</td></tr>
+<tr><td>建仓</td><td>Open Position</td><td>首次买入股票</td></tr>
+<tr><td>加仓</td><td>Add Position</td><td>继续买入已持有的股票</td></tr>
+<tr><td>减仓</td><td>Reduce Position</td><td>卖出一部分持仓</td></tr>
+<tr><td>清仓</td><td>Close Position</td><td>卖出全部持仓</td></tr>
+<tr><td>满仓</td><td>Full Position</td><td>全部资金投入股票</td></tr>
+<tr><td>空仓</td><td>Empty Position</td><td>无股票持仓</td></tr>
+<tr><td>踏空</td><td>Missed Rally</td><td>市场上涨时未持仓，错过收益</td></tr>
+<tr><td>套牢</td><td>Trapped</td><td>买入后股价下跌，无法盈利卖出</td></tr>
+<tr><td>割肉</td><td>Cut Losses</td><td>亏损时卖出股票</td></tr>
+<tr><td>追涨</td><td>Chase Rally</td><td>股价上涨时追高买入</td></tr>
+<tr><td>杀跌</td><td>Panic Sell</td><td>股价下跌时恐慌卖出</td></tr>
+<tr><td>抄底</td><td>Bottom Fishing</td><td>股价下跌时试图买入最低点</td></tr>
+<tr><td>逃顶</td><td>Top Escape</td><td>在最高点卖出股票</td></tr>
+</tbody>
+</table>
+
+<h2>财务术语</h2>
+
+<table>
+<thead>
+<tr><th>术语</th><th>英文</th><th>定义</th></tr>
+</thead>
+<tbody>
+<tr><td>营收</td><td>Revenue</td><td>营业收入</td></tr>
+<tr><td>净利润</td><td>Net Profit</td><td>扣除所有成本和税费后的利润</td></tr>
+<tr><td>扣非净利润</td><td>Recurring Profit</td><td>扣除非经常性损益后的净利润</td></tr>
+<tr><td>EPS</td><td>Earnings Per Share</td><td>每股收益</td></tr>
+<tr><td>ROE</td><td>Return on Equity</td><td>净资产收益率</td></tr>
+<tr><td>PE</td><td>Price-to-Earnings Ratio</td><td>市盈率</td></tr>
+<tr><td>PB</td><td>Price-to-Book Ratio</td><td>市净率</td></tr>
+<tr><td>毛利率</td><td>Gross Margin</td><td>毛利/营收</td></tr>
+<tr><td>净利率</td><td>Net Margin</td><td>净利润/营收</td></tr>
+<tr><td>资产负债率</td><td>Debt-to-Asset Ratio</td><td>总负债/总资产</td></tr>
+<tr><td>现金流</td><td>Cash Flow</td><td>现金的流入和流出</td></tr>
+<tr><td>经营现金流</td><td>Operating Cash Flow</td><td>主营业务产生的现金流</td></tr>
+<tr><td>自由现金流</td><td>Free Cash Flow</td><td>经营现金流减去资本支出</td></tr>
+<tr><td>股息率</td><td>Dividend Yield</td><td>年度分红/股价</td></tr>
+<tr><td>分红率</td><td>Payout Ratio</td><td>分红金额/净利润</td></tr>
+</tbody>
+</table>
+
+<h2>技术分析术语</h2>
+
+<table>
+<thead>
+<tr><th>术语</th><th>英文</th><th>定义</th></tr>
+</thead>
+<tbody>
+<tr><td>K线</td><td>Candlestick</td><td>记录股票四个价格的图表</td></tr>
+<tr><td>阳线</td><td>Bullish Candle</td><td>收盘价高于开盘价的K线</td></tr>
+<tr><td>阴线</td><td>Bearish Candle</td><td>收盘价低于开盘价的K线</td></tr>
+<tr><td>成交量</td><td>Volume</td><td>交易的股票数量</td></tr>
+<tr><td>均线</td><td>Moving Average</td><td>一段时间价格的平均值</td></tr>
+<tr><td>MACD</td><td>Moving Average Convergence Divergence</td><td>指数平滑异同移动平均线</td></tr>
+<tr><td>KDJ</td><td>Stochastic Oscillator</td><td>随机指标</td></tr>
+<tr><td>RSI</td><td>Relative Strength Index</td><td>相对强弱指标</td></tr>
+<tr><td>布林带</td><td>Bollinger Bands</td><td>基于标准差的波动区间指标</td></tr>
+<tr><td>支撑线</td><td>Support</td><td>股价下跌时的支撑价位</td></tr>
+<tr><td>压力线</td><td>Resistance</td><td>股价上涨时的阻力价位</td></tr>
+<tr><td>金叉</td><td>Golden Cross</td><td>短期均线上穿长期均线</td></tr>
+<tr><td>死叉</td><td>Death Cross</td><td>短期均线下穿长期均线</td></tr>
+<tr><td>突破</td><td>Breakout</td><td>股价突破关键价位</td></tr>
+<tr><td>回踩</td><td>Pullback</td><td>突破后回调至原关键价位</td></tr>
+</tbody>
+</table>
+
+<h2>市场术语</h2>
+
+<table>
+<thead>
+<tr><th>术语</th><th>英文</th><th>定义</th></tr>
+</thead>
+<tbody>
+<tr><td>牛市</td><td>Bull Market</td><td>市场整体上涨趋势</td></tr>
+<tr><td>熊市</td><td>Bear Market</td><td>市场整体下跌趋势</td></tr>
+<tr><td>震荡市</td><td>Sideways Market</td><td>市场无明显趋势，区间波动</td></tr>
+<tr><td>大盘</td><td>Broad Market</td><td>整体市场，通常指上证指数或沪深300</td></tr>
+<tr><td>个股</td><td>Individual Stock</td><td>单只股票</td></tr>
+<tr><td>板块</td><td>Sector</td><td>同一行业的股票群体</td></tr>
+<tr><td>概念股</td><td>Concept Stock</td><td>围绕某一概念炒作的股票</td></tr>
+<tr><td>蓝筹股</td><td>Blue Chip</td><td>大型、稳健、盈利好的公司股票</td></tr>
+<tr><td>白马股</td><td>White Horse</td><td>业绩优良、高成长、高ROE的股票</td></tr>
+<tr><td>黑马股</td><td>Dark Horse</td><td>原本不被看好但突然大涨的股票</td></tr>
+<tr><td>妖股</td><td>Demon Stock</td><td>走势异常、脱离基本面的股票</td></tr>
+<tr><td>庄股</td><td>Manipulated Stock</td><td>被庄家操纵的股票</td></tr>
+<tr><td>游资</td><td>Hot Money</td><td>短期投机的大额资金</td></tr>
+<tr><td>北向资金</td><td>Northbound Capital</td><td>通过沪深港通流入A股的外资</td></tr>
+<tr><td>龙虎榜</td><td>Dragon-Tiger List</td><td>交易所公布的异常交易股票席位</td></tr>
+</tbody>
+</table>
+
+<h2>基金术语</h2>
+
+<table>
+<thead>
+<tr><th>术语</th><th>英文</th><th>定义</th></tr>
+</thead>
+<tbody>
+<tr><td>公募基金</td><td>Public Fund</td><td>向公众募集资金的基金</td></tr>
+<tr><td>私募基金</td><td>Private Fund</td><td>向合格投资者非公开募集的基金</td></tr>
+<tr><td>ETF</td><td>Exchange Traded Fund</td><td>交易型开放式指数基金</td></tr>
+<tr><td>指数基金</td><td>Index Fund</td><td>跟踪特定指数的基金</td></tr>
+<tr><td>定投</td><td>Dollar-Cost Averaging</td><td>定期定额投资</td></tr>
+<tr><td>申购</td><td>Subscription</td><td>购买基金</td></tr>
+<tr><td>赎回</td><td>Redemption</td><td>卖出基金</td></tr>
+<tr><td>净值</td><td>NAV</td><td>基金单位净值</td></tr>
+<tr><td>费率</td><td>Expense Ratio</td><td>基金管理费和托管费</td></tr>
+</tbody>
+</table>
+
+        <div class="chapter-nav"><a href="第23章-投资体系构建.html" class="nav-btn">← 上一章：第23章-投资体系构建</a><a href="附录B-推荐学习资源.html" class="nav-btn">下一章：附录B-推荐学习资源 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

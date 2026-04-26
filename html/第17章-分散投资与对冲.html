@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第17章-分散投资与对冲 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html" class="active">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第17章：分散投资与对冲</h1>
+
+<h2>17.1 分散投资原则</h2>
+
+<h3>17.1.1 什么是真正的分散投资</h3>
+
+<strong>错误理解</strong>：买了10只股票就是分散投资。
+<strong>正确理解</strong>：投资组合中的资产相关性低，才能有效分散风险。
+
+<strong>相关性</strong>：
+<ul>
+<li>两只股票同涨同跌 → 相关性高（接近+1）</li>
+<li>两只股票涨跌互现 → 相关性低（接近0）</li>
+<li>两只股票此涨彼跌 → 负相关（接近-1）</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者持有以下股票，这是"假分散"：</blockquote>
+<blockquote>- 贵州茅台（白酒）</blockquote>
+<blockquote>- 五粮液（白酒）</blockquote>
+<blockquote>- 泸州老窖（白酒）</blockquote>
+<blockquote>- 山西汾酒（白酒）</blockquote>
+<p>>
+</p>
+<blockquote>分析：4只股票同属白酒行业，相关性极高（>0.8），一只跌全部跌，不是真正的分散。</blockquote>
+
+<h3>17.1.2 三个维度的分散</h3>
+
+<strong>1. 行业分散</strong>
+
+<strong>原则</strong>：持仓覆盖3-5个不同行业，避免单一行业风险。
+
+<strong>建议配置</strong>（谨慎型投资者）：
+
+<table>
+<thead>
+<tr><th>行业</th><th>配置比例</th><th>例子</th></tr>
+</thead>
+<tbody>
+<tr><td>消费</td><td>20%-30%</td><td>白酒、家电、食品</td></tr>
+<tr><td>医药</td><td>15%-20%</td><td>创新药、医疗器械</td></tr>
+<tr><td>金融</td><td>15%-20%</td><td>银行、保险</td></tr>
+<tr><td>科技</td><td>10%-15%</td><td>半导体、软件</td></tr>
+<tr><td>公用事业/能源</td><td>10%-15%</td><td>电力、高速、煤炭</td></tr>
+<tr><td>现金</td><td>10%-20%</td><td>货币基金</td></tr>
+</tbody>
+</table>
+
+<strong>2. 市值分散</strong>
+
+<strong>原则</strong>：大盘股为主，适当配置中小盘。
+
+<table>
+<thead>
+<tr><th>市值类型</th><th>特征</th><th>建议比例</th></tr>
+</thead>
+<tbody>
+<tr><td>大盘股（>500亿）</td><td>稳定、流动性好</td><td>60%-70%</td></tr>
+<tr><td>中盘股（100-500亿）</td><td>成长性较好</td><td>20%-30%</td></tr>
+<tr><td>小盘股（<100亿）</td><td>波动大、风险高</td><td>0%-10%（新手可为0）</td></tr>
+</tbody>
+</table>
+
+<strong>3. 风格分散</strong>
+
+<strong>原则</strong>：价值股与成长股搭配，降低风格切换风险。
+
+<table>
+<thead>
+<tr><th>风格</th><th>特征</th><th>例子</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>价值型</strong></td><td>低PE、高股息、稳定增长</td><td>银行、电力、传统消费</td></tr>
+<tr><td><strong>成长型</strong></td><td>高增速、高PE、未来空间大</td><td>新能源、半导体、创新药</td></tr>
+<tr><td><strong>防御型</strong></td><td>弱周期、现金流稳定</td><td>医药、公用事业</td></tr>
+</tbody>
+</table>
+
+<strong>建议配置</strong>：价值型50% + 成长型30% + 防御型20%
+
+<hr>
+
+<h2>17.2 相关性分析与组合构建</h2>
+
+<h3>17.2.1 简单相关性判断</h3>
+
+<strong>高相关性组合（避免）</strong>：
+<ul>
+<li>同一行业的多只股票</li>
+<li>上下游关系紧密的公司（如钢铁+汽车）</li>
+<li>同一大股东的多家公司</li>
+</ul>
+
+<strong>低相关性组合（推荐）</strong>：
+<ul>
+<li>消费 + 医药（不同驱动因素）</li>
+<li>银行 + 电力（不同周期特性）</li>
+<li>科技 + 公用事业（成长 vs 防御）</li>
+</ul>
+
+<h3>17.2.2 组合构建实例</h3>
+
+<strong>实例：10万元资金构建分散组合</strong>
+
+<table>
+<thead>
+<tr><th>股票</th><th>行业</th><th>市值</th><th>风格</th><th>仓位</th><th>金额</th></tr>
+</thead>
+<tbody>
+<tr><td>某白酒龙头</td><td>消费</td><td>大盘</td><td>价值</td><td>15%</td><td>1.5万</td></tr>
+<tr><td>某家电龙头</td><td>消费</td><td>大盘</td><td>价值</td><td>10%</td><td>1.0万</td></tr>
+<tr><td>某创新药企</td><td>医药</td><td>中盘</td><td>成长</td><td>10%</td><td>1.0万</td></tr>
+<tr><td>某医疗器械</td><td>医药</td><td>中盘</td><td>成长</td><td>10%</td><td>1.0万</td></tr>
+<tr><td>某国有大行</td><td>金融</td><td>大盘</td><td>价值</td><td>15%</td><td>1.5万</td></tr>
+<tr><td>某电力公司</td><td>公用事业</td><td>大盘</td><td>防御</td><td>10%</td><td>1.0万</td></tr>
+<tr><td>某半导体设备</td><td>科技</td><td>中盘</td><td>成长</td><td>10%</td><td>1.0万</td></tr>
+<tr><td>现金</td><td>—</td><td>—</td><td>—</td><td>20%</td><td>2.0万</td></tr>
+</tbody>
+</table>
+
+<strong>组合特点</strong>：
+<ul>
+<li>覆盖4个行业，无单一行业超过40%</li>
+<li>大盘为主（60%），中盘为辅（40%）</li>
+<li>价值型50%，成长型30%，防御型20%</li>
+<li>保留20%现金，灵活应对</li>
+</ul>
+
+<hr>
+
+<h2>17.3 防御性资产配置</h2>
+
+<h3>17.3.1 什么是防御性资产</h3>
+
+<strong>定义</strong>：在市场下跌时相对抗跌，甚至上涨的资产。
+
+<strong>A股防御性资产类型</strong>：
+
+<table>
+<thead>
+<tr><th>类型</th><th>特征</th><th>例子</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>高股息蓝筹股</strong></td><td>现金流稳定，分红率高</td><td>银行、电力、高速</td></tr>
+<tr><td><strong>必需消费品</strong></td><td>需求刚性，不受经济周期影响</td><td>食品饮料、医药</td></tr>
+<tr><td><strong>公用事业</strong></td><td>垄断经营，收益稳定</td><td>水务、燃气、电力</td></tr>
+<tr><td><strong>黄金相关</strong></td><td>避险资产，与股市负相关</td><td>黄金ETF、黄金股</td></tr>
+</tbody>
+</table>
+
+<h3>17.3.2 防御性配置策略</h3>
+
+<strong>策略1：核心-卫星策略</strong>
+<ul>
+<li><strong>核心仓位（60%-70%）</strong>：防御性资产（高股息、必需消费、公用事业）</li>
+<li><strong>卫星仓位（20%-30%）</strong>：进攻性资产（科技、新能源、周期）</li>
+<li><strong>现金（10%-20%）</strong>：灵活配置</li>
+</ul>
+
+<strong>策略2：股债平衡策略</strong>
+<ul>
+<li>股票与债券按一定比例配置（如50:50）</li>
+<li>股市上涨时，股票占比提高，卖出股票买入债券</li>
+<li>股市下跌时，股票占比降低，卖出债券买入股票</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者采用50:50股债平衡策略：</blockquote>
+<blockquote>- 初始：股票5万 + 债券基金5万</blockquote>
+<blockquote>- 股市上涨30%后：股票6.5万 + 债券5万（股票占比57%）</blockquote>
+<blockquote>- 再平衡：卖出0.75万股票，买入债券基金</blockquote>
+<blockquote>- 新配置：股票5.75万 + 债券5.75万（各50%）</blockquote>
+
+<hr>
+
+<h2>17.4 再平衡策略</h2>
+
+<h3>17.4.1 什么是再平衡</h3>
+
+<strong>定义</strong>：定期调整投资组合中各类资产的比例，使其回到目标配置。
+
+<strong>再平衡的本质</strong>：
+<ul>
+<li>强制卖出涨得多的资产（高抛）</li>
+<li>强制买入跌得多的资产（低吸）</li>
+<li>克服人性贪婪与恐惧，实现逆向投资</li>
+</ul>
+
+<h3>17.4.2 再平衡方法</h3>
+
+<strong>1. 时间触发法</strong>
+<ul>
+<li>每半年或每年进行一次再平衡</li>
+<li>操作简单，无需频繁关注</li>
+</ul>
+
+<strong>2. 阈值触发法</strong>
+<ul>
+<li>当某类资产占比偏离目标超过一定幅度（如±5%）时进行再平衡</li>
+<li>更灵活，但需持续监控</li>
+</ul>
+
+<strong>3. 混合法</strong>
+<ul>
+<li>每年检查一次，若偏离幅度超过5%则再平衡</li>
+<li>兼顾简单与灵活</li>
+</ul>
+
+<h3>17.4.3 再平衡实例</h3>
+
+<strong>背景</strong>：投资者目标配置为股票50% + 债券40% + 现金10%，总资产10万元。
+
+<strong>半年后情况</strong>：
+<ul>
+<li>股票从5万涨至7万（+40%）</li>
+<li>债券从4万跌至3.6万（-10%）</li>
+<li>现金仍为1万</li>
+<li>总资产：11.6万</li>
+<li>当前比例：股票60% + 债券31% + 现金9%</li>
+</ul>
+
+<strong>再平衡操作</strong>：
+<ul>
+<li>目标：股票5.8万 + 债券4.64万 + 现金1.16万</li>
+<li>操作：卖出1.2万股票，买入1.04万债券，增加0.16万现金</li>
+</ul>
+
+<strong>效果</strong>：
+<ul>
+<li>锁定部分股票利润</li>
+<li>低价买入债券</li>
+<li>组合风险回到目标水平</li>
+</ul>
+
+<h3>17.4.4 再平衡的注意事项</h3>
+
+<strong>优点</strong>：
+<ul>
+<li>降低组合波动</li>
+<li>长期可提高收益</li>
+<li>强制逆向投资，克服人性弱点</li>
+</ul>
+
+<strong>缺点/注意事项</strong>：
+<ul>
+<li>可能减少极端行情中的收益（如牛市中股票占比被降低）</li>
+<li>频繁再平衡增加交易成本</li>
+<li>建议每年1-2次即可，不宜过频</li>
+</ul>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>真分散</strong>：不是多买几只股票，而是降低持仓相关性</li>
+<li><strong>三维分散</strong>：行业分散、市值分散、风格分散</li>
+<li><strong>防御性资产</strong>：高股息蓝筹、必需消费、公用事业、黄金</li>
+<li><strong>核心-卫星策略</strong>：核心仓位防御为主，卫星仓位进攻为辅</li>
+<li><strong>再平衡</strong>：定期调整资产比例，强制高抛低吸</li>
+<li><strong>核心原则</strong>：分散投资是"免费的午餐"，在不降低预期收益的前提下降低风险</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第16章-止盈止损体系.html" class="nav-btn">← 上一章：第16章-止盈止损体系</a><a href="第18章-市场参与者行为分析.html" class="nav-btn">下一章：第18章-市场参与者行为分析 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第03章-交易成本与费用 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html" class="active">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第3章：交易成本与费用</h1>
+
+<h2>3.1 佣金</h2>
+
+<h3>3.1.1 什么是佣金</h3>
+
+<strong>佣金</strong>是投资者委托券商买卖股票时，券商收取的服务费用。这是交易成本中最主要、最灵活的部分。
+
+<h3>3.1.2 佣金计算规则</h3>
+
+<strong>计算公式</strong>：
+<pre><code>佣金 = 成交金额 × 佣金率
+</code></pre>
+
+<strong>关键规则</strong>：
+<ul>
+<li><strong>双向收取</strong>：买入和卖出都要付佣金</li>
+<li><strong>最低收费</strong>：单笔佣金不足5元按5元收取（即"最低5元门槛"）</li>
+<li><strong>佣金率范围</strong>：目前行业普遍在<strong>万1至万3</strong>之间（即0.01%~0.03%）</li>
+<li><strong>可协商</strong>：佣金率可与券商客户经理协商，资金量越大费率越低</li>
+</ul>
+
+<h3>3.1.3 佣金计算实例</h3>
+
+<strong>实例1：小额交易的最低佣金影响</strong>
+<blockquote>投资者以10元/股买入100股（金额1,000元）：</blockquote>
+<blockquote>- 理论佣金：1,000 × 0.025% = 0.25元</blockquote>
+<blockquote>- 实际佣金：<strong>5元</strong>（按最低标准收取）</blockquote>
+<blockquote>- 佣金占交易金额比例：5 / 1,000 = <strong>0.5%</strong></blockquote>
+<p>>
+</p>
+<blockquote>若同样以10元卖出：</blockquote>
+<blockquote>- 实际佣金：5元</blockquote>
+<blockquote>- 买卖一次总佣金：10元</blockquote>
+<blockquote>- 占交易金额：1%（这对小额投资者是一笔不小的成本）</blockquote>
+
+<strong>实例2：大额交易的佣金计算</strong>
+<blockquote>投资者以50元/股买入1,000股（金额50,000元），佣金率万2：</blockquote>
+<blockquote>- 买入佣金：50,000 × 0.02% = 10元（超过5元，按实际计算）</blockquote>
+<blockquote>- 若以55元卖出（金额55,000元）：</blockquote>
+<blockquote>- 卖出佣金：55,000 × 0.02% = 11元</blockquote>
+<blockquote>- 买卖一次总佣金：21元</blockquote>
+
+<h3>3.1.4 如何查看和降低佣金</h3>
+
+<strong>查看方式</strong>：
+<ul>
+<li>券商APP中"交割单"或"对账单"可查看每笔交易的佣金明细</li>
+<li>注意区分"净佣金"和"全佣金"（部分券商宣传的是净佣金，实际还要加上规费）</li>
+</ul>
+
+<strong>降低佣金方法</strong>：
+<ul>
+<li>开户前联系客户经理协商费率</li>
+<li>对比多家券商的佣金政策</li>
+<li>资金量增大后可申请调低费率</li>
+<li>互联网券商（如东方财富、华泰证券）通常费率较低</li>
+</ul>
+
+<hr>
+
+<h2>3.2 印花税</h2>
+
+<h3>3.2.1 什么是印花税</h3>
+
+<strong>印花税</strong>是国家对股票交易征收的税费，由税务机关收取。
+
+<strong>核心规则</strong>：
+<ul>
+<li><strong>单边收取</strong>：仅在<strong>卖出时</strong>征收，买入不收</li>
+<li><strong>税率</strong>：成交金额的<strong>0.05%</strong>（即千分之0.5，或万5）</li>
+<li>2023年8月28日起由千1减半征收至千0.5</li>
+</ul>
+
+<h3>3.2.2 印花税计算实例</h3>
+
+<blockquote>投资者卖出10,000元市值的股票：</blockquote>
+<blockquote>- 印花税：10,000 × 0.05% = <strong>5元</strong></blockquote>
+<p>>
+</p>
+<blockquote>投资者卖出100,000元市值的股票：</blockquote>
+<blockquote>- 印花税：100,000 × 0.05% = <strong>50元</strong></blockquote>
+
+<strong>特点</strong>：
+<ul>
+<li>印花税是固定税率，无法通过协商降低</li>
+<li>大额交易时印花税是一笔显著成本</li>
+<li>国家可通过调整印花税政策调控市场（历史上多次调整引发市场大幅波动）</li>
+</ul>
+
+<hr>
+
+<h2>3.3 过户费</h2>
+
+<h3>3.3.1 什么是过户费</h3>
+
+<strong>过户费</strong>是股票成交后，更换股东名册所收取的费用，由中国结算公司收取。
+
+<strong>核心规则</strong>：
+<ul>
+<li><strong>双向收取</strong>：买入和卖出都要付</li>
+<li><strong>费率</strong>：成交金额的<strong>0.001%</strong>（即万0.1）</li>
+<li><strong>沪市收取</strong>，深市免收（已包含在交易经手费中）</li>
+</ul>
+
+<h3>3.3.2 过户费计算实例</h3>
+
+<blockquote>投资者买入沪市股票10,000元：</blockquote>
+<blockquote>- 过户费：10,000 × 0.001% = <strong>0.1元</strong></blockquote>
+<p>>
+</p>
+<blockquote>投资者卖出沪市股票10,000元：</blockquote>
+<blockquote>- 过户费：10,000 × 0.001% = <strong>0.1元</strong></blockquote>
+
+<strong>特点</strong>：
+<ul>
+<li>过户费金额很小，对交易成本影响有限</li>
+<li>深市股票无单独过户费，成本略低</li>
+</ul>
+
+<hr>
+
+<h2>3.4 费用计算综合实例</h2>
+
+<h3>实例：完整交易费用明细</h3>
+
+<strong>场景</strong>：投资者以20元/股买入500股某沪市股票，后以22元/股全部卖出。佣金率万2.5。
+
+<strong>买入环节</strong>：
+<table>
+<thead>
+<tr><th>项目</th><th>计算</th><th>金额</th></tr>
+</thead>
+<tbody>
+<tr><td>成交金额</td><td>20 × 500</td><td>10,000元</td></tr>
+<tr><td>佣金</td><td>10,000 × 0.025% = 2.5元 → 不足5元按5元</td><td>5元</td></tr>
+<tr><td>过户费</td><td>10,000 × 0.001%</td><td>0.1元</td></tr>
+<tr><td><strong>买入总成本</strong></td><td>10,000 + 5 + 0.1</td><td><strong>10,005.1元</strong></td></tr>
+</tbody>
+</table>
+
+<strong>卖出环节</strong>：
+<table>
+<thead>
+<tr><th>项目</th><th>计算</th><th>金额</th></tr>
+</thead>
+<tbody>
+<tr><td>成交金额</td><td>22 × 500</td><td>11,000元</td></tr>
+<tr><td>佣金</td><td>11,000 × 0.025% = 2.75元 → 不足5元按5元</td><td>5元</td></tr>
+<tr><td>印花税</td><td>11,000 × 0.05%</td><td>5.5元</td></tr>
+<tr><td>过户费</td><td>11,000 × 0.001%</td><td>0.11元</td></tr>
+<tr><td><strong>卖出净收入</strong></td><td>11,000 - 5 - 5.5 - 0.11</td><td><strong>10,989.39元</strong></td></tr>
+</tbody>
+</table>
+
+<strong>盈亏分析</strong>：
+<ul>
+<li>名义盈利：(22 - 20) × 500 = 1,000元</li>
+<li>实际盈利：10,989.39 - 10,005.1 = <strong>984.29元</strong></li>
+<li>交易成本：1,000 - 984.29 = <strong>15.71元</strong></li>
+<li>成本占盈利比例：15.71 / 1,000 = <strong>1.57%</strong></li>
+</ul>
+
+<h3>实例：频繁交易的成本侵蚀</h3>
+
+<strong>场景</strong>：投资者本金10万元，每月交易10次（买卖各10次，即20笔），佣金率万2.5，每次交易全额买卖。
+
+<strong>月度成本</strong>：
+<ul>
+<li>佣金：20笔 × 5元（假设每笔都触最低佣金）= 100元</li>
+<li>印花税：10次卖出 × 平均金额 × 0.05% ≈ 500元（假设平均每次10万）</li>
+<li>过户费：20笔 × 1元 ≈ 20元</li>
+<li><strong>月度总成本约620元</strong></li>
+<li><strong>年度总成本约7,440元</strong></li>
+<li><strong>占本金比例：7.44%</strong></li>
+</ul>
+
+<strong>结论</strong>：频繁交易将严重侵蚀本金，即使盈亏平衡，一年也将损失7%以上的资金。这就是"少操作、长期拿"的数学依据。
+
+<hr>
+
+<h2>3.5 频繁交易的隐性成本</h2>
+
+<h3>3.5.1 显性成本汇总</h3>
+
+<table>
+<thead>
+<tr><th>费用类型</th><th>买入</th><th>卖出</th><th>是否可降</th></tr>
+</thead>
+<tbody>
+<tr><td>佣金</td><td>✓</td><td>✓</td><td>可协商</td></tr>
+<tr><td>印花税</td><td>✗</td><td>✓</td><td>国家规定</td></tr>
+<tr><td>过户费</td><td>✓（沪市）</td><td>✓（沪市）</td><td>固定</td></tr>
+</tbody>
+</table>
+
+<h3>3.5.2 隐性成本</h3>
+
+<strong>机会成本</strong>：
+<ul>
+<li>频繁交易占用大量时间研究盘面，无暇深入研究基本面</li>
+<li>错失长期持有优质股票的复利增长</li>
+</ul>
+
+<strong>决策成本</strong>：
+<ul>
+<li>交易次数越多，决策失误概率越高</li>
+<li>每次交易都是一次"判断对错"的机会，频繁交易等于频繁考验自己的判断力</li>
+</ul>
+
+<strong>心理成本</strong>：
+<ul>
+<li>盯盘、下单、盈亏波动带来的焦虑和压力</li>
+<li>影响正常工作和生活</li>
+</ul>
+
+<h3>3.5.3 给谨慎型投资者的建议</h3>
+
+<ol>
+<li><strong>降低交易频率</strong>：年换手率控制在100%以内（即平均持股1年以上）</li>
+<li><strong>避免小额交易</strong>：单笔交易金额建议在2万元以上，避免最低佣金侵蚀</li>
+<li><strong>选择低佣金券商</strong>：开户前货比三家，选择费率合理的券商</li>
+<li><strong>建立"手续费意识"</strong>：每次交易前计算成本，让成本成为约束频繁交易的"刹车片"</li>
+</ol>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>佣金</strong>：双向收取，最低5元，可与券商协商降低</li>
+<li><strong>印花税</strong>：卖出单边收取，税率0.05%，固定不变</li>
+<li><strong>过户费</strong>：沪市双向万0.1，深市免收</li>
+<li><strong>小额交易陷阱</strong>：单笔金额低于2万元时，最低佣金将显著提高成本占比</li>
+<li><strong>频繁交易是本金杀手</strong>：年交易20次以上，成本可能侵蚀7%以上本金</li>
+<li><strong>核心原则</strong>：减少交易次数，让利润奔跑，让成本静止</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第02章-核心交易制度.html" class="nav-btn">← 上一章：第02章-核心交易制度</a><a href="第04章-账户体系与开户流程.html" class="nav-btn">下一章：第04章-账户体系与开户流程 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

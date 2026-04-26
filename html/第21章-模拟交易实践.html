@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第21章-模拟交易实践 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html" class="active">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第21章：模拟交易实践</h1>
+
+<h2>21.1 模拟炒股平台选择与使用</h2>
+
+<h3>21.1.1 为什么要模拟交易</h3>
+
+<strong>核心目的</strong>：在不承担真实资金风险的情况下，验证投资理念、熟悉交易流程、积累市场经验。
+
+<strong>模拟交易的价值</strong>：
+<ul>
+<li><strong>零成本试错</strong>：用虚拟资金测试策略，犯错无损失</li>
+<li><strong>熟悉规则</strong>：练习开户、买卖、撤单、查询等操作</li>
+<li><strong>验证体系</strong>：检验选股标准、仓位管理、止损止盈是否有效</li>
+<li><strong>克服情绪</strong>：体验盈亏波动，训练情绪管理能力</li>
+<li><strong>建立信心</strong>：模拟盈利后，实盘时更有底气</li>
+</ul>
+
+<h3>21.1.2 主要模拟交易平台</h3>
+
+<table>
+<thead>
+<tr><th>平台</th><th>特点</th><th>适用场景</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>同花顺模拟炒股</strong></td><td>与实盘数据同步，支持条件单</td><td>综合练习</td></tr>
+<tr><td><strong>东方财富模拟炒股</strong></td><td>资讯丰富，社区活跃</td><td>结合资讯练习</td></tr>
+<tr><td><strong>券商APP模拟交易</strong></td><td>与实盘界面一致</td><td>熟悉特定券商操作</td></tr>
+<tr><td><strong>雪球组合</strong></td><td>可创建虚拟组合，跟踪收益</td><td>长期组合管理练习</td></tr>
+</tbody>
+</table>
+
+<strong>新手建议</strong>：
+<ul>
+<li>选择与自己计划开户券商一致的模拟平台</li>
+<li>或选择同花顺、东方财富等主流平台</li>
+<li>注册后获得50万-100万虚拟资金</li>
+</ul>
+
+<h3>21.1.3 模拟交易设置</h3>
+
+<strong>初始资金设置</strong>：
+<ul>
+<li>建议设置为计划实盘投入的真实金额（如10万元）</li>
+<li>不要设置过大（如1000万），以免失去风险意识</li>
+<li>模拟资金应与实盘资金量级一致，才能真实反映策略效果</li>
+</ul>
+
+<strong>交易规则</strong>：
+<ul>
+<li>严格遵守T+1、涨跌幅限制等真实规则</li>
+<li>计算交易成本（佣金、印花税），模拟真实盈亏</li>
+<li>不使用模拟平台提供的"杠杆""融资"功能</li>
+</ul>
+
+<hr>
+
+<h2>21.2 模拟交易目标与纪律</h2>
+
+<h3>21.2.1 模拟交易的核心目标</h3>
+
+<strong>目标1：验证选股体系</strong>
+<ul>
+<li>按照基本面标准选股，跟踪表现</li>
+<li>统计选股胜率、平均收益、最大回撤</li>
+<li>验证选股标准是否有效</li>
+</ul>
+
+<strong>目标2：练习仓位管理</strong>
+<ul>
+<li>实践分批建仓、分散持仓</li>
+<li>体验不同仓位水平下的心理感受</li>
+<li>找到适合自己的仓位节奏</li>
+</ul>
+
+<strong>目标3：训练止损止盈</strong>
+<ul>
+<li>机械执行止损，体验"割肉"的感觉</li>
+<li>练习分批止盈，克服贪婪</li>
+<li>建立纪律意识</li>
+</ul>
+
+<strong>目标4：熟悉交易流程</strong>
+<ul>
+<li>练习开盘、收盘、集合竞价时段的操作</li>
+<li>熟悉条件单、预埋单等功能</li>
+<li>了解新股申购、分红除息等流程</li>
+</ul>
+
+<strong>目标5：积累市场经验</strong>
+<ul>
+<li>完整经历一轮涨跌周期</li>
+<li>体验牛市、熊市、震荡市的不同特征</li>
+<li>理解"纸上得来终觉浅"</li>
+</ul>
+
+<h3>21.2.2 模拟交易纪律</h3>
+
+<strong>纪律1：当作真实资金</strong>
+<ul>
+<li>每一笔交易都认真分析，不随意买卖</li>
+<li>记录交易理由，便于复盘</li>
+<li>不因为"是虚拟资金"就冒险投机</li>
+</ul>
+
+<strong>纪律2：严格执行交易计划</strong>
+<ul>
+<li>买入前写好交易计划（理由、仓位、止损、目标）</li>
+<li>到达止损位必须卖出，不犹豫</li>
+<li>到达目标位必须止盈，不贪婪</li>
+</ul>
+
+<strong>纪律3：控制交易频率</strong>
+<ul>
+<li>每月交易不超过5次</li>
+<li>避免频繁交易，体验"少操作"的收益</li>
+<li>统计交易成本对收益的影响</li>
+</ul>
+
+<strong>纪律4：定期复盘</strong>
+<ul>
+<li>每周复盘一次交易记录</li>
+<li>分析赚钱和亏损的原因</li>
+<li>调整和优化策略</li>
+</ul>
+
+<h3>21.2.3 模拟交易记录模板</h3>
+
+<pre><code>交易记录表
+<hr>
+<p>日期：
+操作：买入/卖出
+股票代码/名称：
+价格：
+数量：
+总金额：
+</p>
+
+<p>交易理由：
+    基本面：
+    估值：
+    技术：
+</p>
+
+<p>仓位变化：
+    操作前仓位：
+    操作后仓位：
+</p>
+
+<p>止损位：
+目标位：
+</p>
+
+<p>情绪记录：
+    操作前情绪：
+    操作后情绪：
+</p>
+
+<p>后续跟踪：
+</p>
+</code></pre>
+
+<hr>
+
+<h2>21.3 完整经历一轮行情的训练方法</h2>
+
+<h3>21.3.1 训练周期</h3>
+
+<strong>建议时长</strong>：至少3-6个月，最好完整经历一轮涨跌。
+
+<strong>理想训练周期</strong>：
+<ul>
+<li>经历一次市场上涨（体验持仓盈利）</li>
+<li>经历一次市场下跌（体验持仓亏损）</li>
+<li>经历一次震荡（体验 patience）</li>
+</ul>
+
+<h3>21.3.2 分阶段训练计划</h3>
+
+<strong>第一阶段（第1个月）：基础操作训练</strong>
+<ul>
+<li>目标：熟悉交易流程</li>
+<li>任务：</li>
+<li>完成5次买入和5次卖出</li>
+<li>练习限价委托、市价委托</li>
+<li>体验集合竞价时段挂单</li>
+<li>查询交割单，计算交易成本</li>
+</ul>
+
+<strong>第二阶段（第2个月）：选股训练</strong>
+<ul>
+<li>目标：验证选股标准</li>
+<li>任务：</li>
+<li>按照基本面标准筛选10只股票</li>
+<li>每只写出买入理由（ROE、PE、行业等）</li>
+<li>买入5只，跟踪表现</li>
+<li>对比选股胜率</li>
+</ul>
+
+<strong>第三阶段（第3个月）：仓位与止损训练</strong>
+<ul>
+<li>目标：练习资金管理和风险控制</li>
+<li>任务：</li>
+<li>实践分批建仓（每只分2-3批买入）</li>
+<li>设定止损位并严格执行</li>
+<li>体验止损后股价反弹（正确但痛苦）</li>
+<li>体验不止损后股价继续下跌（痛苦但错误）</li>
+</ul>
+
+<strong>第四阶段（第4-6个月）：完整周期训练</strong>
+<ul>
+<li>目标：经历涨跌，建立耐心</li>
+<li>任务：</li>
+<li>持仓不动，体验波动</li>
+<li>市场下跌时，评估是否加仓</li>
+<li>市场上涨时，评估是否减仓</li>
+<li>记录情绪变化，训练心态</li>
+</ul>
+
+<h3>21.3.3 训练评估标准</h3>
+
+<strong>量化指标</strong>：
+
+<table>
+<thead>
+<tr><th>指标</th><th>合格标准</th><th>优秀标准</th></tr>
+</thead>
+<tbody>
+<tr><td>模拟收益率</td><td>跑赢同期大盘</td><td>跑赢大盘10%以上</td></tr>
+<tr><td>最大回撤</td><td>< 20%</td><td>< 15%</td></tr>
+<tr><td>胜率</td><td>> 50%</td><td>> 60%</td></tr>
+<tr><td>盈亏比</td><td>> 1.5</td><td>> 2</td></tr>
+<tr><td>交易频率</td><td>< 每月5次</td><td>< 每月3次</td></tr>
+</tbody>
+</table>
+
+<strong>定性指标</strong>：
+<ul>
+<li>是否能严格执行止损止盈</li>
+<li>是否能控制情绪，不因盈亏冲动交易</li>
+<li>是否建立了稳定的选股标准</li>
+<li>是否理解了"少即是多"的道理</li>
+</ul>
+
+<hr>
+
+<h2>21.4 从模拟到实盘的过渡策略</h2>
+
+<h3>21.4.1 过渡条件</h3>
+
+<strong>满足以下条件后，可考虑实盘</strong>：
+
+<table>
+<thead>
+<tr><th>条件</th><th>标准</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>模拟时长</strong></td><td>至少3个月，最好6个月</td></tr>
+<tr><td><strong>模拟收益</strong></td><td>跑赢同期大盘，或至少不亏损</td></tr>
+<tr><td><strong>纪律执行</strong></td><td>止损止盈执行率100%</td></tr>
+<tr><td><strong>策略验证</strong></td><td>选股标准经统计有效</td></tr>
+<tr><td><strong>情绪控制</strong></td><td>模拟盈亏不影响情绪</td></tr>
+<tr><td><strong>知识储备</strong></td><td>完成本教程前19章的学习</td></tr>
+</tbody>
+</table>
+
+<h3>21.4.2 实盘初期策略</h3>
+
+<strong>第一步：极小资金试水</strong>
+<ul>
+<li>投入1-2万元（不超过总可投资资金的20%）</li>
+<li>体验真实资金盈亏带来的心理冲击</li>
+<li>验证模拟中的策略在实盘中是否有效</li>
+</ul>
+
+<strong>第二步：逐步增加</strong>
+<ul>
+<li>若3个月后实盘表现稳定，可增至计划资金的50%</li>
+<li>若6个月后表现稳定，可增至计划资金的80%</li>
+<li>永远保留20%现金</li>
+</ul>
+
+<strong>第三步：完全过渡</strong>
+<ul>
+<li>1年后，若投资体系成熟，可投入计划内的全部资金</li>
+<li>但仍需遵守仓位管理和风险控制纪律</li>
+</ul>
+
+<h3>21.4.3 模拟与实盘的差异</h3>
+
+<table>
+<thead>
+<tr><th>差异</th><th>模拟盘</th><th>实盘</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>心理压力</strong></td><td>无压力，决策理性</td><td>有压力，容易情绪化</td></tr>
+<tr><td><strong>执行纪律</strong></td><td>容易执行</td><td>止损时容易犹豫</td></tr>
+<tr><td><strong>滑点</strong></td><td>通常按委托价成交</td><td>可能无法按理想价格成交</td></tr>
+<tr><td><strong>流动性</strong></td><td>无限流动性</td><td>小盘股可能无法成交</td></tr>
+<tr><td><strong>心态</strong></td><td>"亏了无所谓"</td><td>"亏了是真金白银"</td></tr>
+</tbody>
+</table>
+
+<strong>应对策略</strong>：
+<ul>
+<li>实盘初期降低仓位，减少心理压力</li>
+<li>预设条件单，减少手动操作的情绪干扰</li>
+<li>接受实盘表现可能不如模拟盘的事实</li>
+<li>不因短期亏损否定整个投资体系</li>
+</ul>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>模拟目的</strong>：零成本试错、验证体系、熟悉流程、训练情绪</li>
+<li><strong>平台选择</strong>：同花顺、东方财富、券商APP，资金设置与实盘一致</li>
+<li><strong>核心纪律</strong>：当作真实资金、严格执行计划、控制交易频率</li>
+<li><strong>训练周期</strong>：至少3-6个月，完整经历涨跌</li>
+<li><strong>过渡策略</strong>：模拟稳定后，先用1-2万实盘试水，逐步增加</li>
+<li><strong>核心原则</strong>：模拟是必要阶段，但不可长期停留在模拟，最终要走向实盘</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第20章-投资心理学基础.html" class="nav-btn">← 上一章：第20章-投资心理学基础</a><a href="第22章-极低风险入门玩法.html" class="nav-btn">下一章：第22章-极低风险入门玩法 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

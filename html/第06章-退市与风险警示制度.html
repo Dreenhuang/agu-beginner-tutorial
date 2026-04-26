@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第06章-退市与风险警示制度 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html" class="active">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第6章：退市与风险警示制度</h1>
+
+<h2>6.1 ST与*ST股票定义与交易规则</h2>
+
+<h3>6.1.1 ST股票（特别处理）</h3>
+
+<strong>定义</strong>：当上市公司出现财务状况异常或其他状况异常时，交易所对其股票交易进行特别处理，在股票名称前冠以"ST"标识。
+
+<strong>ST触发条件</strong>（满足任一）：
+<ul>
+<li>最近两个会计年度的审计结果显示的净利润均为负值</li>
+<li>最近一个会计年度的审计结果显示其股东权益低于注册资本（每股净资产低于1元）</li>
+<li>注册会计师对最近一个会计年度的财务报告出具无法表示意见或否定意见的审计报告</li>
+<li>最近一个会计年度经审计的股东权益扣除不予确认部分后低于注册资本</li>
+<li>公司生产经营受到严重影响且预计在3个月内不能恢复正常</li>
+<li>公司主要银行账号被冻结</li>
+<li>公司董事会无法正常召开会议并形成董事会决议</li>
+<li>其他被交易所认定为状况异常的情形</li>
+</ul>
+
+<strong>ST股票交易规则</strong>：
+<ul>
+<li>股票报价日涨跌幅限制为<strong>±5%</strong></li>
+<li>股票名称前加"ST"标识（如"ST康美"）</li>
+<li>中期报告必须经审计</li>
+<li>买入需签署风险揭示书</li>
+</ul>
+
+<h3>6.1.2 *ST股票（退市风险警示）</h3>
+
+<strong>定义</strong>：当上市公司存在重大退市风险时，交易所对其股票实施退市风险警示，在股票名称前冠以"*ST"标识。
+
+<strong>*ST触发条件</strong>（满足任一）：
+<ul>
+<li>最近两个会计年度经审计的净利润连续为负值且营业收入低于1亿元</li>
+<li>最近一个会计年度经审计的期末净资产为负值</li>
+<li>财务会计报告被出具保留意见、无法表示意见或否定意见的审计报告</li>
+<li>未在法定期限内披露年度报告或半年度报告</li>
+<li>因欺诈发行、重大信息披露违法等触及重大违法强制退市情形</li>
+<li>其他交易所认定的重大退市风险情形</li>
+</ul>
+
+<strong>*ST股票交易规则</strong>：
+<ul>
+<li>股票报价日涨跌幅限制为<strong>±5%</strong></li>
+<li>股票名称前加"<em>ST"标识（如"</em>ST众泰"）</li>
+<li>信息披露要求更严格</li>
+<li>买入需签署风险揭示书</li>
+</ul>
+
+<h3>6.1.3 ST/*ST股票清单（示例性质）</h3>
+
+<p>由于ST/*ST股票名单动态变化，新手应定期在交易所官网或行情软件中查询最新名单。
+</p>
+
+<strong>查询方式</strong>：
+<ul>
+<li>交易所官网：上交所/深交所"风险警示板"</li>
+<li>行情软件：搜索"ST"或"*ST"查看全部列表</li>
+<li>财经网站：东方财富、同花顺等均有ST板块专题</li>
+</ul>
+
+<hr>
+
+<h2>6.2 财务退市、面值退市、重大违法退市规则</h2>
+
+<h3>6.2.1 财务类强制退市</h3>
+
+<strong>触发条件</strong>（满足任一）：
+
+<table>
+<thead>
+<tr><th>指标</th><th>退市标准</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td>净利润+营收</td><td>连续两年净利润为负，且营收低于1亿元</td><td>以扣非前后孰低为准</td></tr>
+<tr><td>净资产</td><td>连续两个会计年度净资产为负</td><td>资不抵债</td></tr>
+<tr><td>审计意见</td><td>连续两个会计年度被出具无法表示意见或否定意见</td><td>财报不可信</td></tr>
+</tbody>
+</table>
+
+<strong>退市流程</strong>：
+<ol>
+<li>第一年触及标准 → 实施退市风险警示（*ST）</li>
+<li>第二年仍触及标准 → 交易所作出终止上市决定</li>
+<li>进入退市整理期（15个交易日）</li>
+<li>退市整理期结束后摘牌</li>
+<li>转入全国股转系统（老三板）交易</li>
+</ol>
+
+<h3>6.2.2 交易类强制退市（面值退市）</h3>
+
+<strong>触发条件</strong>：
+<ul>
+<li>连续20个交易日的每日股票收盘价均低于人民币<strong>1元</strong></li>
+</ul>
+
+<strong>特点</strong>：
+<ul>
+<li>不设退市整理期，直接摘牌</li>
+<li>一旦触发，投资者几乎没有逃生时间</li>
+<li>近年来面值退市案例大幅增加</li>
+</ul>
+
+<strong>典型案例</strong>：
+
+<strong>案例：中弘退（2018年）——A股首只面值退市股</strong>
+<ul>
+<li>过程：股价长期低迷，连续20个交易日收盘价低于1元</li>
+<li>结果：直接摘牌，无退市整理期</li>
+<li>启示：股价低于1元的股票风险极高，新手应远离</li>
+</ul>
+
+<strong>案例：ST锐电（2020年）</strong>
+<ul>
+<li>过程：即使实施ST后涨跌幅限制为5%，仍无法阻止股价跌破1元</li>
+<li>结果：触发面值退市，数十万股东受损</li>
+<li>启示：ST股票并非"跌得少就安全"，退市风险与涨跌幅限制无关</li>
+</ul>
+
+<h3>6.2.3 重大违法强制退市</h3>
+
+<strong>触发条件</strong>（满足任一）：
+<ul>
+<li>欺诈发行、重大信息披露违法，严重影响上市地位</li>
+<li>涉及国家安全、公共安全、生态安全、生产安全和公众健康安全等领域的重大违法行为</li>
+</ul>
+
+<strong>典型案例</strong>：
+
+<strong>案例：康得新（2021年）</strong>
+<ul>
+<li>违法事实：2015-2018年虚增利润119亿元，实控人挪用资金</li>
+<li>处罚结果：强制退市，实控人被采取终身证券市场禁入措施</li>
+<li>投资者损失：股价从最高26元跌至退市前0.2元</li>
+</ul>
+
+<strong>案例：康美药业（2021年）</strong>
+<ul>
+<li>违法事实：2016-2018年累计虚增货币资金886亿元</li>
+<li>处罚结果：强制退市，原董事长马兴田被判处有期徒刑12年</li>
+<li>投资者损失：股价从最高27元跌至退市前1.7元</li>
+</ul>
+
+<hr>
+
+<h2>6.3 退市整理期与风险警示</h2>
+
+<h3>6.3.1 退市整理期</h3>
+
+<strong>定义</strong>：交易所作出终止上市决定后，给予投资者一定时间交易离场的一段时期。
+
+<strong>规则</strong>：
+<ul>
+<li>交易期限：<strong>15个交易日</strong></li>
+<li>涨跌幅限制：<strong>±10%</strong>（主板）或<strong>±20%</strong>（创业板/科创板）</li>
+<li>股票简称前冠以"退市"标识（如"退市康得"）</li>
+<li>首日无涨跌幅限制</li>
+</ul>
+
+<strong>特点</strong>：
+<ul>
+<li>股价通常连续跌停，流动性极差</li>
+<li>即使想卖，也往往无买盘承接</li>
+<li>是投资者最后的逃生窗口，但逃生成功率很低</li>
+</ul>
+
+<h3>6.3.2 退市后的去向</h3>
+
+<strong>全国股转系统（老三板）</strong>：
+<ul>
+<li>退市股票转入老三板交易</li>
+<li>交易频率降低（可能每周交易1-3次）</li>
+<li>流动性极差，股价通常进一步下跌</li>
+<li>重新上市难度极大</li>
+</ul>
+
+<strong>重新上市条件</strong>（几乎不可能）：
+<ul>
+<li>股本总额不低于5000万元</li>
+<li>最近3年净利润均为正且累计超过3000万元</li>
+<li>最近3年现金流量净额累计超过5000万元</li>
+<li>最近3年营收累计超过3亿元</li>
+<li>实际上，截至目前几乎没有退市公司成功重新上市</li>
+</ul>
+
+<hr>
+
+<h2>6.4 如何识别和规避退市风险股</h2>
+
+<h3>6.4.1 退市风险识别清单</h3>
+
+<strong>高危信号</strong>（出现任一需极度警惕）：
+
+<table>
+<thead>
+<tr><th>序号</th><th>高危信号</th><th>查询方式</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>股票名称前缀为ST或*ST</td><td>行情软件直接显示</td></tr>
+<tr><td>2</td><td>股价低于2元</td><td>行情软件查看</td></tr>
+<tr><td>3</td><td>连续两年净利润为负</td><td>查看年报"归属于母公司股东的净利润"</td></tr>
+<tr><td>4</td><td>每股净资产低于1元</td><td>查看年报"每股净资产"</td></tr>
+<tr><td>5</td><td>审计意见为非标准意见</td><td>查看年报审计报告意见类型</td></tr>
+<tr><td>6</td><td>收到证监会立案调查通知</td><td>查看公司公告</td></tr>
+<tr><td>7</td><td>大股东/实控人被采取强制措施</td><td>查看公司公告</td></tr>
+<tr><td>8</td><td>主要银行账户被冻结</td><td>查看公司公告</td></tr>
+<tr><td>9</td><td>股权质押比例超过80%</td><td>查看股东股权质押公告</td></tr>
+<tr><td>10</td><td>公司被债权人申请破产重整</td><td>查看公司公告</td></tr>
+</tbody>
+</table>
+
+<h3>6.4.2 避雷实操步骤</h3>
+
+<strong>步骤1：买入前筛查</strong>
+<ul>
+<li>检查股票是否为ST/*ST</li>
+<li>检查股价是否低于3元</li>
+<li>检查最近两年净利润是否为负</li>
+<li>检查审计意见是否为标准无保留意见</li>
+</ul>
+
+<strong>步骤2：持仓中监控</strong>
+<ul>
+<li>定期查看公司公告（每月至少一次）</li>
+<li>关注是否有立案调查、监管函、关注函</li>
+<li>关注业绩预告（1月、4月、7月、10月）</li>
+<li>关注大股东股权质押和解押公告</li>
+</ul>
+
+<strong>步骤3：发现风险信号后的处理</strong>
+<ul>
+<li>若发现高危信号，第一时间评估是否卖出</li>
+<li>不要抱有"赌重组""赌摘帽"的侥幸心理</li>
+<li>即使亏损，也应果断止损离场</li>
+<li>记住：保住本金永远是第一优先级</li>
+</ul>
+
+<h3>6.4.3 典型案例分析</h3>
+
+<strong>案例：某投资者持有*ST股票的教训</strong>
+
+<blockquote>投资者李某于2022年以5元/股买入某*ST股票，理由：</blockquote>
+<blockquote>- "已经跌了很多，应该到底了"</blockquote>
+<blockquote>- "听说公司在谈重组，重组成功就能翻倍"</blockquote>
+<blockquote>- "ST股票涨跌幅只有5%，跌得慢"</blockquote>
+<p>>
+</p>
+<blockquote>实际情况：</blockquote>
+<blockquote>- 公司连续两年亏损，第三年营收仍低于1亿元</blockquote>
+<blockquote>- 重组传闻始终未获证实</blockquote>
+<blockquote>- 股价从5元跌至1.5元，随后触发面值退市</blockquote>
+<blockquote>- 李某最终亏损70%以上，且在退市整理期无法卖出</blockquote>
+<p>>
+</p>
+<blockquote><strong>教训</strong>：</blockquote>
+<blockquote>1. 不要"抄底"ST股票，底可能深不见底</blockquote>
+<blockquote>2. 不要基于"传闻"和"希望"做投资决策</blockquote>
+<blockquote>3. ST股票的风险不是涨跌幅限制能控制的</blockquote>
+<blockquote>4. 一旦触发退市，损失可能是毁灭性的</blockquote>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>ST/<em>ST定义</strong>：ST是财务或其他异常警示，</em>ST是退市风险警示</li>
+<li><strong>交易规则</strong>：ST/*ST涨跌幅限制为±5%，买入需签风险书</li>
+<li><strong>退市类型</strong>：财务退市、面值退市（连续20日低于1元）、重大违法退市</li>
+<li><strong>退市整理期</strong>：15个交易日，通常是连续跌停，逃生窗口极窄</li>
+<li><strong>识别方法</strong>：关注股票前缀、股价、净利润、审计意见、公告</li>
+<li><strong>核心原则</strong>：新手坚决不碰ST/*ST股票，不赌重组，不赌摘帽</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第05章-A股专属风险体系.html" class="nav-btn">← 上一章：第05章-A股专属风险体系</a><a href="第07章-常见投资误区与风险警示.html" class="nav-btn">下一章：第07章-常见投资误区与风险警示 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

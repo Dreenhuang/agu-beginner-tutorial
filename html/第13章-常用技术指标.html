@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第13章-常用技术指标 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html" class="active">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第13章：常用技术指标</h1>
+
+<h2>13.1 MACD指标原理与应用</h2>
+
+<h3>13.1.1 MACD是什么</h3>
+
+<strong>MACD</strong>（Moving Average Convergence Divergence，指数平滑异同移动平均线）是由Gerald Appel发明的一种趋势跟踪指标，用于判断股票价格的趋势方向和强度。
+
+<h3>13.1.2 MACD构成</h3>
+
+<p>MACD由三部分组成：
+</p>
+
+<table>
+<thead>
+<tr><th>组成部分</th><th>定义</th><th>计算方法</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>DIF（快线）</strong></td><td>短期EMA与长期EMA之差</td><td>EMA(12) - EMA(26)</td></tr>
+<tr><td><strong>DEA（慢线）</strong></td><td>DIF的平滑线</td><td>DIF的9日EMA</td></tr>
+<tr><td><strong>MACD柱（BAR）</strong></td><td>DIF与DEA之差</td><td>(DIF - DEA) × 2</td></tr>
+</tbody>
+</table>
+
+<strong>EMA</strong>（指数移动平均线）：给予近期价格更高权重的移动平均线。
+
+<h3>13.1.3 MACD基本用法</h3>
+
+<strong>金叉与死叉</strong>：
+<ul>
+<li><strong>MACD金叉</strong>：DIF上穿DEA，买入信号</li>
+<li><strong>MACD死叉</strong>：DIF下穿DEA，卖出信号</li>
+</ul>
+
+<strong>零轴意义</strong>：
+<ul>
+<li>DIF和DEA在零轴上方 → 多头市场</li>
+<li>DIF和DEA在零轴下方 → 空头市场</li>
+</ul>
+
+<strong>MACD柱</strong>：
+<ul>
+<li>红柱（正值）：多头力量占优，柱体拉长说明多头增强</li>
+<li>绿柱（负值）：空头力量占优，柱体拉长说明空头增强</li>
+</ul>
+
+<h3>13.1.4 MACD实例</h3>
+
+<blockquote>某股票MACD指标显示：</blockquote>
+<blockquote>- DIF = 0.5，DEA = 0.3，MACD柱 = 0.4（红柱）</blockquote>
+<blockquote>- 分析：DIF在DEA上方且都在零轴上方，红柱持续，说明处于多头市场</blockquote>
+<blockquote>- 若DIF从0.8回落至0.5，但股价创新高：顶背离信号，可能见顶</blockquote>
+
+<h3>13.1.5 MACD的局限性</h3>
+
+<ul>
+<li><strong>滞后性</strong>：基于移动平均线，信号出现晚于价格变化</li>
+<li><strong>震荡市失效</strong>：在横盘震荡中频繁金叉死叉，产生大量假信号</li>
+<li><strong>背离陷阱</strong>：顶背离后股价可能继续上涨，底背离后可能继续下跌</li>
+</ul>
+
+<strong>新手提示</strong>：MACD仅作为辅助参考，不可单独作为买卖依据。
+
+<hr>
+
+<h2>13.2 KDJ指标原理与应用</h2>
+
+<h3>13.2.1 KDJ是什么</h3>
+
+<strong>KDJ</strong>（随机指标，Stochastic Oscillator）由George Lane发明，用于判断股价的超买超卖状态。
+
+<h3>13.2.2 KDJ构成</h3>
+
+<table>
+<thead>
+<tr><th>线</th><th>名称</th><th>特点</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>K线（快线）</strong></td><td>快速确认线</td><td>对价格变化最敏感</td></tr>
+<tr><td><strong>D线（慢线）</strong></td><td>慢速主干线</td><td>K线的平滑线</td></tr>
+<tr><td><strong>J线</strong></td><td>方向敏感线</td><td>J = 3K - 2D，波动最大</td></tr>
+</tbody>
+</table>
+
+<h3>13.2.3 KDJ基本用法</h3>
+
+<strong>超买超卖</strong>：
+<ul>
+<li><strong>K、D、J > 80</strong>：超买区，股价可能回调</li>
+<li><strong>K、D、J < 20</strong>：超卖区，股价可能反弹</li>
+</ul>
+
+<strong>金叉与死叉</strong>：
+<ul>
+<li><strong>KDJ金叉</strong>：K线上穿D线，买入信号（尤其在超卖区）</li>
+<li><strong>KDJ死叉</strong>：K线下穿D线，卖出信号（尤其在超买区）</li>
+</ul>
+
+<strong>钝化现象</strong>：
+<ul>
+<li>强势上涨中，KDJ可能长期停留在超买区（高位钝化）</li>
+<li>强势下跌中，KDJ可能长期停留在超卖区（低位钝化）</li>
+<li>钝化时，KDJ信号失效</li>
+</ul>
+
+<h3>13.2.4 KDJ实例</h3>
+
+<blockquote>某股票KDJ指标显示：</blockquote>
+<blockquote>- K = 85，D = 80，J = 95</blockquote>
+<blockquote>- 分析：全部处于超买区（>80），短期回调风险大</blockquote>
+<blockquote>- 若此时K线掉头向下穿过D线（死叉），卖出信号</blockquote>
+<p>>
+</p>
+<blockquote>另一股票KDJ显示：</blockquote>
+<blockquote>- K = 15，D = 12，J = 21</blockquote>
+<blockquote>- 分析：处于超卖区（<20），短期反弹概率大</blockquote>
+<blockquote>- 若此时K线掉头向上穿过D线（金叉），买入信号</blockquote>
+
+<h3>13.2.5 KDJ的局限性</h3>
+
+<ul>
+<li><strong>钝化问题</strong>：单边行情中信号失效</li>
+<li><strong>频繁信号</strong>：震荡市中金叉死叉频繁，可靠性低</li>
+<li><strong>参数敏感</strong>：默认参数（9,3,3）可能不适合所有股票</li>
+</ul>
+
+<hr>
+
+<h2>13.3 RSI相对强弱指标</h2>
+
+<h3>13.3.1 RSI是什么</h3>
+
+<strong>RSI</strong>（Relative Strength Index，相对强弱指标）由Welles Wilder发明，用于衡量股价涨跌的相对强度，判断超买超卖。
+
+<h3>13.3.2 RSI计算与用法</h3>
+
+<strong>公式</strong>（简化理解）：
+<pre><code>RSI = 100 - 100 / (1 + RS)
+<p>RS = 一定周期内上涨日平均涨幅 / 下跌日平均跌幅
+</p>
+</code></pre>
+
+<strong>默认周期</strong>：14日
+
+<strong>用法</strong>：
+<ul>
+<li><strong>RSI > 70</strong>：超买，可能回调</li>
+<li><strong>RSI < 30</strong>：超卖，可能反弹</li>
+<li><strong>RSI = 50</strong>：多空平衡</li>
+</ul>
+
+<strong>背离信号</strong>：
+<ul>
+<li><strong>顶背离</strong>：股价创新高，RSI未创新高 → 上涨动能减弱</li>
+<li><strong>底背离</strong>：股价创新低，RSI未创新低 → 下跌动能减弱</li>
+</ul>
+
+<h3>13.3.3 RSI实例</h3>
+
+<blockquote>某股票RSI(14) = 75：</blockquote>
+<blockquote>- 处于超买区，短期不宜追高</blockquote>
+<p>>
+</p>
+<blockquote>另一股票RSI(14) = 25：</blockquote>
+<blockquote>- 处于超卖区，可关注是否出现反弹信号</blockquote>
+<p>>
+</p>
+<blockquote>顶背离实例：</blockquote>
+<blockquote>- 股价从50元涨至60元（创新高）</blockquote>
+<blockquote>- RSI从80降至70（未创新高）</blockquote>
+<blockquote>- 信号：上涨动能不足，可能见顶</blockquote>
+
+<hr>
+
+<h2>13.4 布林带（BOLL）</h2>
+
+<h3>13.4.1 布林带是什么</h3>
+
+<strong>布林带</strong>（Bollinger Bands，BOLL）由John Bollinger发明，由三条线组成，用于判断股价的波动范围和趋势。
+
+<h3>13.4.2 布林带构成</h3>
+
+<table>
+<thead>
+<tr><th>线</th><th>定义</th><th>计算方法</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>中轨</strong></td><td>移动平均线</td><td>通常用20日MA</td></tr>
+<tr><td><strong>上轨</strong></td><td>压力线</td><td>中轨 + 2倍标准差</td></tr>
+<tr><td><strong>下轨</strong></td><td>支撑线</td><td>中轨 - 2倍标准差</td></tr>
+</tbody>
+</table>
+
+<strong>原理</strong>：股价大部分时间在上下轨之间波动，突破上轨或下轨属于极端情况。
+
+<h3>13.4.3 布林带用法</h3>
+
+<strong>判断趋势</strong>：
+<ul>
+<li>上轨、中轨、下轨同时向上 → 上升趋势</li>
+<li>上轨、中轨、下轨同时向下 → 下降趋势</li>
+<li>三线走平 → 震荡趋势</li>
+</ul>
+
+<strong>判断超买超卖</strong>：
+<ul>
+<li>股价触及上轨 → 超买，可能回调</li>
+<li>股价触及下轨 → 超卖，可能反弹</li>
+</ul>
+
+<strong>判断波动率</strong>：
+<ul>
+<li>布林带收窄 → 波动率降低，可能即将变盘</li>
+<li>布林带扩张 → 波动率增加，趋势可能加速</li>
+</ul>
+
+<h3>13.4.4 布林带实例</h3>
+
+<blockquote>某股票布林带显示：</blockquote>
+<blockquote>- 上轨：25元，中轨：22元，下轨：19元</blockquote>
+<blockquote>- 当前股价：24.5元，接近上轨</blockquote>
+<blockquote>- 分析：股价接近压力位，短期回调概率大</blockquote>
+<p>>
+</p>
+<blockquote>另一股票：</blockquote>
+<blockquote>- 布林带持续收窄1个月，股价围绕中轨波动</blockquote>
+<blockquote>- 分析：波动率极低，即将选择方向，需密切关注</blockquote>
+
+<hr>
+
+<h2>13.5 技术指标的局限性与骗线识别</h2>
+
+<h3>13.5.1 技术指标的共同局限</h3>
+
+<table>
+<thead>
+<tr><th>局限</th><th>说明</th><th>应对</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>滞后性</strong></td><td>指标基于历史价格计算，信号晚于价格变化</td><td>不追求精准择时，关注大趋势</td></tr>
+<tr><td><strong>参数固定</strong></td><td>默认参数未必适合所有股票和市场</td><td>可调整参数，但避免过度优化</td></tr>
+<tr><td><strong>震荡市失效</strong></td><td>横盘时指标频繁发出假信号</td><td>震荡市减少交易，或不用指标</td></tr>
+<tr><td><strong>可被操纵</strong></td><td>主力资金可制造指标信号诱导散户</td><td>结合成交量和基本面判断</td></tr>
+</tbody>
+</table>
+
+<h3>13.5.2 骗线识别</h3>
+
+<strong>什么是骗线</strong>：
+<p>主力资金利用资金优势，故意制造技术信号（如金叉、突破），诱导散户跟风后反向操作。
+</p>
+
+<strong>常见骗线手法</strong>：
+
+<table>
+<thead>
+<tr><th>骗线类型</th><th>手法</th><th>识别方法</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>假突破</strong></td><td>放量突破关键位后迅速回落</td><td>突破后3日内是否站稳</td></tr>
+<tr><td><strong>假金叉</strong></td><td>制造MACD/KDJ金叉后下跌</td><td>金叉时成交量是否配合</td></tr>
+<tr><td><strong>尾盘拉升</strong></td><td>收盘前快速拉高，制造阳线</td><td>观察次日是否低开</td></tr>
+<tr><td><strong>对倒放量</strong></td><td>自买自卖制造放量假象</td><td>观察买卖盘是否真实</td></tr>
+</tbody>
+</table>
+
+<strong>防骗原则</strong>：
+<ul>
+<li>不单独依据技术指标做决策</li>
+<li>技术信号需基本面支撑</li>
+<li>成交量异常时保持警惕</li>
+<li>不追涨技术指标"完美"的股票</li>
+</ul>
+
+<h3>13.5.3 给谨慎型投资者的建议</h3>
+
+<ol>
+<li><strong>技术指标仅作辅助</strong>：占比不超过决策权重的20%</li>
+<li><strong>不沉迷技术分析</strong>：基本面才是长期盈利的根本</li>
+<li><strong>不学复杂技术</strong>：打板、妖股、短线战法与谨慎风格不匹配</li>
+<li><strong>关注大周期</strong>：日线、周线比日线、小时线更可靠</li>
+<li><strong>相信常识</strong>：如果技术信号与常识矛盾，相信常识</li>
+</ol>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>MACD</strong>：趋势跟踪指标，看金叉死叉和零轴位置，但有滞后性</li>
+<li><strong>KDJ</strong>：超买超卖指标，>80超买、<20超卖，注意钝化现象</li>
+<li><strong>RSI</strong>：相对强弱指标，>70超买、<30超卖，可看背离</li>
+<li><strong>布林带</strong>：波动范围指标，看趋势、超买超卖和变盘信号</li>
+<li><strong>局限性</strong>：所有技术指标都有滞后性，震荡市失效，可被操纵</li>
+<li><strong>核心原则</strong>：技术分析是辅助工具，谨慎型投资者应以基本面为核心</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第12章-K线与成交量基础.html" class="nav-btn">← 上一章：第12章-K线与成交量基础</a><a href="第14章-趋势与形态分析.html" class="nav-btn">下一章：第14章-趋势与形态分析 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

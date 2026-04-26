@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第19章-信息披露与信息获取 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html" class="active">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第19章：信息披露与信息获取</h1>
+
+<h2>19.1 上市公司信息披露规则</h2>
+
+<h3>19.1.1 信息披露的基本原则</h3>
+
+<strong>核心原则</strong>：上市公司必须及时、公平地披露所有可能影响投资者决策的重大信息。
+
+<strong>披露要求</strong>：
+<ul>
+<li><strong>真实性</strong>：信息必须真实，不得虚假记载</li>
+<li><strong>准确性</strong>：信息必须准确，不得误导性陈述</li>
+<li><strong>完整性</strong>：信息必须完整，不得重大遗漏</li>
+<li><strong>及时性</strong>：信息必须在规定时间内披露</li>
+<li><strong>公平性</strong>：所有投资者应同时获得信息</li>
+</ul>
+
+<h3>19.1.2 定期报告</h3>
+
+<table>
+<thead>
+<tr><th>报告类型</th><th>披露时间</th><th>内容</th><th>审计要求</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>第一季度报告</strong></td><td>4月内</td><td>一季度财务数据、经营情况</td><td>无需审计</td></tr>
+<tr><td><strong>半年度报告</strong></td><td>8月内</td><td>上半年财务数据、经营分析</td><td>无需审计</td></tr>
+<tr><td><strong>第三季度报告</strong></td><td>10月内</td><td>前三季度财务数据</td><td>无需审计</td></tr>
+<tr><td><strong>年度报告</strong></td><td>次年4月内</td><td>全年财务数据、公司治理、未来计划</td><td><strong>必须审计</strong></td></tr>
+</tbody>
+</table>
+
+<strong>年报核心章节</strong>：
+<ol>
+<li><strong>重要提示/目录</strong>：审计意见类型（标准无保留意见为最佳）</li>
+<li><strong>公司业务概要</strong>：主营业务、行业地位、竞争优势</li>
+<li><strong>经营情况讨论与分析</strong>：管理层对业绩的解释和未来展望</li>
+<li><strong>重要事项</strong>：分红方案、重大合同、关联交易、诉讼等</li>
+<li><strong>股份变动及股东情况</strong>：股东人数、机构持仓、大股东增减持</li>
+<li><strong>董事、监事、高管</strong>：管理层简历、薪酬、持股变动</li>
+<li><strong>财务报告</strong>：三大报表、附注（最重要）</li>
+</ol>
+
+<h3>19.1.3 临时公告</h3>
+
+<strong>触发条件</strong>：发生可能对公司股价产生重大影响的事件时，需立即披露。
+
+<strong>常见临时公告类型</strong>：
+
+<table>
+<thead>
+<tr><th>公告类型</th><th>内容</th><th>影响</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>业绩预告</strong></td><td>预计净利润变动超过50%</td><td>业绩大幅变化信号</td></tr>
+<tr><td><strong>业绩快报</strong></td><td>季度/年度主要财务数据</td><td>提前了解业绩</td></tr>
+<tr><td><strong>重大合同</strong></td><td>签订金额占营收10%以上的合同</td><td>利好</td></tr>
+<tr><td><strong>资产重组</strong></td><td>收购、出售重大资产</td><td>可能重大利好或利空</td></tr>
+<tr><td><strong>股权变动</strong></td><td>大股东增减持、股权转让</td><td>股东信心信号</td></tr>
+<tr><td><strong>股权激励</strong></td><td>授予员工股票或期权</td><td>绑定核心团队，利好</td></tr>
+<tr><td><strong>停牌公告</strong></td><td>因重大事项暂停交易</td><td>需关注复牌后走势</td></tr>
+<tr><td><strong>风险提示</strong></td><td>退市风险、ST风险等</td><td>警示信号</td></tr>
+<tr><td><strong>监管函/关注函</strong></td><td>交易所对公司的问询</td><td>需关注公司回复</td></tr>
+<tr><td><strong>立案调查</strong></td><td>证监会对公司立案调查</td><td>重大利空</td></tr>
+</tbody>
+</table>
+
+<strong>披露时间要求</strong>：
+<ul>
+<li>重大事件发生后<strong>2个交易日内</strong>必须披露</li>
+<li>部分紧急事项需<strong>立即披露</strong></li>
+</ul>
+
+<hr>
+
+<h2>19.2 官方信息渠道</h2>
+
+<h3>19.2.1 巨潮资讯网（最权威）</h3>
+
+<strong>网址</strong>：www.cninfo.com.cn
+
+<strong>功能</strong>：
+<ul>
+<li>中国证监会指定的信息披露网站</li>
+<li>所有上市公司的公告、财报、招股说明书</li>
+<li>免费查询，信息最全、最权威</li>
+</ul>
+
+<strong>新手必会操作</strong>：
+<ol>
+<li>搜索股票代码或公司名称</li>
+<li>查看"最新公告"列表</li>
+<li>下载PDF格式的年报、半年报</li>
+<li>关注"风险提示""立案调查"等关键词</li>
+</ol>
+
+<h3>19.2.2 上海证券交易所/深圳证券交易所官网</h3>
+
+<strong>上交所</strong>：www.sse.com.cn
+<strong>深交所</strong>：www.szse.cn
+
+<strong>功能</strong>：
+<ul>
+<li>交易所规则、政策文件</li>
+<li>上市公司基本信息</li>
+<li>退市整理板、风险警示板信息</li>
+<li>市场统计数据</li>
+</ul>
+
+<h3>19.2.3 中国证监会官网</h3>
+
+<strong>网址</strong>：www.csrc.gov.cn
+
+<strong>功能</strong>：
+<ul>
+<li>政策法规、监管动态</li>
+<li>行政处罚信息（可查询公司是否被处罚）</li>
+<li>投资者保护信息</li>
+<li>市场禁入信息</li>
+</ul>
+
+<h3>19.2.4 国家企业信用信息公示系统</h3>
+
+<strong>网址</strong>：www.gsxt.gov.cn
+
+<strong>功能</strong>：
+<ul>
+<li>查询公司工商注册信息</li>
+<li>查看公司是否存在经营异常</li>
+<li>查看公司股权结构、对外投资</li>
+</ul>
+
+<hr>
+
+<h2>19.3 行情软件使用</h2>
+
+<h3>19.3.1 东方财富</h3>
+
+<strong>特点</strong>：
+<ul>
+<li>资讯丰富，社区活跃</li>
+<li>免费版功能已足够新手使用</li>
+<li>提供基金、债券、期货等多品种数据</li>
+</ul>
+
+<strong>核心功能</strong>：
+<ul>
+<li><strong>F10资料</strong>：查看公司基本面、财务数据、股东情况</li>
+<li><strong>龙虎榜</strong>：查看每日异动股席位</li>
+<li><strong>资金流向</strong>：查看主力、散户资金流向</li>
+<li><strong>研报中心</strong>：查看券商研报（仅供参考）</li>
+</ul>
+
+<h3>19.3.2 同花顺</h3>
+
+<strong>特点</strong>：
+<ul>
+<li>支持多家券商登录交易</li>
+<li>技术分析功能强大</li>
+<li>i问财智能选股（自然语言输入条件选股）</li>
+</ul>
+
+<strong>核心功能</strong>：
+<ul>
+<li><strong>问财选股</strong>：输入"ROE>15% 股息率>3%"等条件自动筛选</li>
+<li><strong>自选股同步</strong>：多设备同步自选股</li>
+<li><strong>模拟炒股</strong>：免费模拟交易</li>
+</ul>
+
+<h3>19.3.3 券商APP</h3>
+
+<strong>功能</strong>：
+<ul>
+<li>交易功能（买入、卖出、撤单）</li>
+<li>银证转账</li>
+<li>新股/新债申购</li>
+<li>持仓查询、资产分析</li>
+<li>条件单（预设条件自动交易）</li>
+</ul>
+
+<strong>新手建议</strong>：
+<ul>
+<li>选择一家券商，熟悉其APP操作</li>
+<li>善用"条件单"功能设置自动止损</li>
+<li>定期查看"交割单"核对交易成本</li>
+</ul>
+
+<hr>
+
+<h2>19.4 信息筛选与谣言辨别</h2>
+
+<h3>19.4.1 信息筛选原则</h3>
+
+<strong>信息优先级</strong>：
+
+<table>
+<thead>
+<tr><th>优先级</th><th>信息来源</th><th>可信度</th></tr>
+</thead>
+<tbody>
+<tr><td>最高</td><td>交易所公告、证监会文件</td><td>100%</td></tr>
+<tr><td>高</td><td>公司年报/半年报/季报</td><td>高（但需警惕造假）</td></tr>
+<tr><td>中</td><td>权威财经媒体（中国证券报、上海证券报、证券时报）</td><td>较高</td></tr>
+<tr><td>低</td><td>自媒体、论坛、微信群</td><td>低</td></tr>
+<tr><td>最低</td><td>小道消息、内幕消息</td><td>几乎不可信</td></tr>
+</tbody>
+</table>
+
+<h3>19.4.2 谣言辨别方法</h3>
+
+<strong>谣言特征</strong>：
+<ul>
+<li>来源不明，"据知情人士透露"</li>
+<li>内容耸动，"即将暴涨""重大利好"</li>
+<li>时间紧迫，"明天就公布"</li>
+<li>要求行动，"赶紧买入"</li>
+</ul>
+
+<strong>验证方法</strong>：
+<ol>
+<li><strong>查官方渠道</strong>：巨潮资讯网是否有相关公告</li>
+<li><strong>查权威媒体</strong>：主流财经媒体是否报道</li>
+<li><strong>查公司回应</strong>：公司是否发布澄清公告</li>
+<li><strong>用常识判断</strong>：消息是否合乎逻辑</li>
+</ol>
+
+<strong>案例</strong>：
+<blockquote>微信群流传："某医药公司即将获得新冠特效药批文，明天涨停！"</blockquote>
+<blockquote>- 验证1：巨潮资讯网查该公司公告 → 无相关公告</blockquote>
+<blockquote>- 验证2：主流财经媒体 → 无报道</blockquote>
+<blockquote>- 验证3：公司是否澄清 → 未澄清（但无公告即不可信）</blockquote>
+<blockquote>- 验证4：若真有批文，公司必须公告，未公告即不存在</blockquote>
+<blockquote>- 结论：谣言，不可信</blockquote>
+
+<h3>19.4.3 信息过载的应对</h3>
+
+<strong>问题</strong>：信息太多，反而无法决策。
+
+<strong>解决策略</strong>：
+<ol>
+<li><strong>固定信息源</strong>：只关注2-3个权威渠道，不看杂乱信息</li>
+<li><strong>定期查看</strong>：每天固定时间看一次，不实时盯盘</li>
+<li><strong>关注本质</strong>：关注公司基本面变化，而非股价波动</li>
+<li><strong>减少噪音</strong>：退出股票群，取消关注财经大V</li>
+<li><strong>建立清单</strong>：只跟踪10-20只深入研究的股票，不频繁更换</li>
+</ol>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>定期报告</strong>：季报、半年报、年报，年报最全面且必须审计</li>
+<li><strong>临时公告</strong>：重大事件2日内披露，关注业绩预告、重组、立案调查等</li>
+<li><strong>官方渠道</strong>：巨潮资讯网（最权威）、交易所官网、证监会官网</li>
+<li><strong>行情软件</strong>：东方财富（资讯全）、同花顺（交易+选股）、券商APP（交易）</li>
+<li><strong>信息筛选</strong>：官方公告 > 权威媒体 > 自媒体 > 小道消息</li>
+<li><strong>谣言辨别</strong>：查公告、查媒体、用常识，不轻信、不传播</li>
+<li><strong>核心原则</strong>：信息是决策的基础，但过多噪音会干扰判断，学会筛选和屏蔽</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第18章-市场参与者行为分析.html" class="nav-btn">← 上一章：第18章-市场参与者行为分析</a><a href="第20章-投资心理学基础.html" class="nav-btn">下一章：第20章-投资心理学基础 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

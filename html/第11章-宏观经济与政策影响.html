@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第11章-宏观经济与政策影响 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html" class="active">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第11章：宏观经济与政策影响</h1>
+
+<h2>11.1 货币政策与利率对股市的影响</h2>
+
+<h3>11.1.1 货币政策三大工具</h3>
+
+<strong>货币政策</strong>是央行通过调节货币供应量和利率来影响经济的手段，对股市有直接影响。
+
+<table>
+<thead>
+<tr><th>工具</th><th>定义</th><th>宽松信号</th><th>紧缩信号</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>存款准备金率</strong></td><td>商业银行必须存放在央行的资金比例</td><td>下调（释放资金）</td><td>上调（回收资金）</td></tr>
+<tr><td><strong>基准利率</strong></td><td>央行对商业银行的贷款利率</td><td>降息（降低融资成本）</td><td>加息（提高融资成本）</td></tr>
+<tr><td><strong>公开市场操作</strong></td><td>央行买卖国债等调节短期资金</td><td>逆回购、MLF投放</td><td>正回购、MLF到期不续</td></tr>
+</tbody>
+</table>
+
+<h3>11.1.2 利率与股市的关系</h3>
+
+<strong>基本逻辑</strong>：
+<pre><code>降息 → 企业融资成本降低 → 盈利改善 → 股市上涨
+<p>     → 存款吸引力下降 → 资金流入股市 → 股市上涨
+     → 债券收益率下降 → 股票相对吸引力提升 → 股市上涨
+</p>
+
+<p>加息 → 相反逻辑 → 股市承压
+</p>
+</code></pre>
+
+<strong>实例</strong>：
+
+<strong>案例：2014-2015年降息周期</strong>
+<ul>
+<li>背景：2014年11月起，央行6次降息、5次降准</li>
+<li>影响：市场流动性充裕，资金大量流入股市</li>
+<li>结果：上证指数从2400点涨至5178点</li>
+<li>启示：宽松货币政策是牛市的重要推手</li>
+</ul>
+
+<strong>案例：2022年美国加息周期</strong>
+<ul>
+<li>背景：美联储为抑制通胀连续大幅加息</li>
+<li>影响：全球资金回流美国，新兴市场承压</li>
+<li>结果：A股北向资金流出，估值受压</li>
+<li>启示：全球货币政策联动，需关注美联储动向</li>
+</ul>
+
+<h3>11.1.3 货币政策观察指标</h3>
+
+<strong>新手应关注的信号</strong>：
+<ul>
+<li>央行是否降准、降息</li>
+<li>每月MLF（中期借贷便利）操作利率是否变化</li>
+<li>市场利率（SHIBOR、国债收益率）走势</li>
+<li>社融（社会融资规模）增速变化</li>
+</ul>
+
+<strong>判断标准</strong>：
+<ul>
+<li>降准降息周期 → 股市友好期</li>
+<li>加息升准周期 → 股市承压期</li>
+<li>利率平稳期 → 股市更多受基本面驱动</li>
+</ul>
+
+<hr>
+
+<h2>11.2 经济周期与股市周期</h2>
+
+<h3>11.2.1 经济周期四阶段</h3>
+
+<p>经济周期通常分为四个阶段，不同阶段股市表现截然不同。
+</p>
+
+<pre><code>复苏期 → 扩张期 → 滞胀期 → 衰退期
+<p>  ↑                            ↓
+  └──────── 循环 ──────────────┘
+</p>
+</code></pre>
+
+<table>
+<thead>
+<tr><th>阶段</th><th>经济特征</th><th>通胀</th><th>货币政策</th><th>股市表现</th><th>优选行业</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>复苏期</strong></td><td>经济从底部回升，企业盈利改善</td><td>低</td><td>宽松</td><td>开始上涨</td><td>金融、周期</td></tr>
+<tr><td><strong>扩张期</strong></td><td>经济繁荣，企业盈利高增长</td><td>温和</td><td>中性</td><td>持续上涨</td><td>消费、科技</td></tr>
+<tr><td><strong>滞胀期</strong></td><td>经济增长放缓，通胀高企</td><td>高</td><td>紧缩</td><td>下跌</td><td>公用事业、医药</td></tr>
+<tr><td><strong>衰退期</strong></td><td>经济收缩，企业盈利下滑</td><td>回落</td><td>宽松</td><td>筑底</td><td>债券、现金</td></tr>
+</tbody>
+</table>
+
+<h3>11.2.2 股市周期特征</h3>
+
+<strong>牛市（上涨周期）</strong>：
+<ul>
+<li>特征：指数持续上涨，成交量放大，市场情绪乐观</li>
+<li>阶段：底部酝酿 → 缓慢上涨 → 加速上涨 → 疯狂冲顶</li>
+<li>新手风险：往往在冲顶阶段入场，高位接盘</li>
+</ul>
+
+<strong>熊市（下跌周期）</strong>：
+<ul>
+<li>特征：指数持续下跌，成交量萎缩，市场情绪悲观</li>
+<li>阶段：顶部形成 → 快速下跌 → 阴跌磨底 → 极度悲观</li>
+<li>新手风险：底部割肉，或过早抄底被套</li>
+</ul>
+
+<strong>震荡市（盘整周期）</strong>：
+<ul>
+<li>特征：指数在一定区间内波动，无明显趋势</li>
+<li>策略：高抛低吸（难度大），或持有不动等待突破</li>
+<li>新手建议：震荡市最难操作，减少交易频率</li>
+</ul>
+
+<h3>11.2.3 如何判断当前周期位置</h3>
+
+<strong>观察指标</strong>：
+
+<table>
+<thead>
+<tr><th>指标</th><th>牛市特征</th><th>熊市特征</th></tr>
+</thead>
+<tbody>
+<tr><td>指数趋势</td><td>均线多头排列，高点不断抬高</td><td>均线空头排列，低点不断降低</td></tr>
+<tr><td>成交量</td><td>上涨放量，下跌缩量</td><td>下跌放量，上涨缩量</td></tr>
+<tr><td>市场情绪</td><td>乐观，新开户数激增</td><td>悲观，销户潮出现</td></tr>
+<tr><td>估值水平</td><td>PE、PB处于历史高位</td><td>PE、PB处于历史低位</td></tr>
+<tr><td>政策导向</td><td>支持资本市场发展</td><td>强调风险，加强监管</td></tr>
+</tbody>
+</table>
+
+<strong>新手提示</strong>：
+<ul>
+<li>不要试图精确判断顶部和底部，大致判断区域即可</li>
+<li>估值处于历史低位时分批建仓，高位时分批减仓</li>
+<li>记住：牛市在绝望中诞生，在犹豫中成长，在乐观中成熟，在疯狂中死亡</li>
+</ul>
+
+<hr>
+
+<h2>11.3 产业政策与行业轮动</h2>
+
+<h3>11.3.1 产业政策的类型与影响</h3>
+
+<strong>扶持政策</strong>：
+<ul>
+<li>财政补贴（如新能源汽车补贴）</li>
+<li>税收优惠（如高新技术企业15%所得税率）</li>
+<li>产业基金（如国家集成电路产业投资基金）</li>
+<li>政府采购（如信创产品采购）</li>
+</ul>
+
+<strong>影响</strong>：政策扶持行业通常获得超额收益，但需警惕补贴退坡风险。
+
+<strong>限制政策</strong>：
+<ul>
+<li>环保限产（如钢铁、煤炭去产能）</li>
+<li>反垄断（如互联网平台监管）</li>
+<li>价格管制（如药品集采）</li>
+<li>准入限制（如教培行业整顿）</li>
+</ul>
+
+<strong>影响</strong>：政策限制行业通常承压，但限制也可能改善行业竞争格局（如去产能后龙头受益）。
+
+<h3>11.3.2 行业轮动规律</h3>
+
+<strong>定义</strong>：不同行业在不同经济周期阶段表现差异显著，资金在各行业间流动形成轮动。
+
+<strong>典型轮动顺序</strong>（经济复苏期）：
+<pre><code>金融（银行、券商）→ 周期（有色、化工）→ 消费（家电、汽车）→ 科技（电子、计算机）
+</code></pre>
+
+<strong>轮动逻辑</strong>：
+<ul>
+<li>经济复苏初期：金融和周期行业对利率和经济敏感度最高，率先受益</li>
+<li>经济扩张期：消费和科技行业盈利弹性大，表现优异</li>
+<li>经济滞胀期：防御性行业（医药、公用事业）相对抗跌</li>
+<li>经济衰退期：现金为王，债券优先</li>
+</ul>
+
+<strong>新手提示</strong>：
+<ul>
+<li>行业轮动判断难度极高，不建议主动追逐轮动</li>
+<li>更稳妥的方式是配置不同行业的龙头，穿越周期</li>
+<li>或选择宽基指数基金，自动享受行业轮动收益</li>
+</ul>
+
+<hr>
+
+<h2>11.4 通胀、汇率与国际资本流动</h2>
+
+<h3>11.4.1 通胀对股市的影响</h3>
+
+<strong>温和通胀（2%-3%）</strong>：
+<ul>
+<li>有利于企业提价，盈利改善</li>
+<li>股市通常表现良好</li>
+</ul>
+
+<strong>高通胀（>5%）</strong>：
+<ul>
+<li>央行被迫加息，压制股市估值</li>
+<li>企业成本上升，利润受压</li>
+<li>股市通常下跌</li>
+</ul>
+
+<strong>通缩（<0%）</strong>：
+<ul>
+<li>物价持续下跌，企业收入下滑</li>
+<li>债务实际负担加重</li>
+<li>股市长期承压（如日本"失去的30年"）</li>
+</ul>
+
+<strong>观察指标</strong>：CPI（居民消费价格指数）、PPI（工业生产者出厂价格指数）
+
+<h3>11.4.2 汇率对股市的影响</h3>
+
+<strong>人民币升值</strong>：
+<ul>
+<li>利好：进口型企业（成本降低）、外资流入（A股资产更便宜）</li>
+<li>利空：出口型企业（产品竞争力下降）</li>
+</ul>
+
+<strong>人民币贬值</strong>：
+<ul>
+<li>利好：出口型企业</li>
+<li>利空：进口型企业、外债较多的企业、外资流出</li>
+</ul>
+
+<strong>新手提示</strong>：
+<ul>
+<li>普通投资者无需过度关注汇率短期波动</li>
+<li>若持有大量外资重仓股，需关注北向资金流向</li>
+</ul>
+
+<h3>11.4.3 国际资本流动</h3>
+
+<strong>北向资金（沪深港通）</strong>：
+<ul>
+<li>定义：外资通过香港交易所买卖A股的资金</li>
+<li>影响：北向资金持续流入通常利好A股，流出则利空</li>
+<li>观察：每日盘后查看北向资金净流入/流出金额</li>
+</ul>
+
+<strong>美联储政策</strong>：
+<ul>
+<li>美联储加息 → 美元走强 → 新兴市场资金流出 → A股承压</li>
+<li>美联储降息 → 美元走弱 → 资金流入新兴市场 → A股受益</li>
+</ul>
+
+<hr>
+
+<h2>11.5 不同市场周期的投资策略调整</h2>
+
+<h3>11.5.1 牛市策略</h3>
+
+<strong>特征识别</strong>：
+<ul>
+<li>指数突破重要阻力位，成交量持续放大</li>
+<li>多数股票上涨，赚钱效应明显</li>
+<li>市场情绪乐观，新投资者大量涌入</li>
+</ul>
+
+<strong>操作策略</strong>：
+<ul>
+<li><strong>持仓为主</strong>：不轻易空仓，享受趋势收益</li>
+<li><strong>分批止盈</strong>：设定目标位，逐步减仓，不追求卖在最高点</li>
+<li><strong>避免频繁换股</strong>：牛市中多数股票都会涨，频繁换股可能踏空</li>
+<li><strong>控制仓位</strong>：即使牛市，也不应满仓，保留一定现金</li>
+</ul>
+
+<strong>风险警示</strong>：
+<ul>
+<li>牛市后期估值极高，风险累积</li>
+<li>不要在牛市末期加大投入</li>
+<li>记住：牛市是用来赚钱的，也是用来亏钱的（如果高位入场）</li>
+</ul>
+
+<h3>11.5.2 熊市策略</h3>
+
+<strong>特征识别</strong>：
+<ul>
+<li>指数跌破重要支撑位，成交量萎缩</li>
+<li>多数股票下跌，赚钱效应差</li>
+<li>市场情绪悲观，投资者纷纷离场</li>
+</ul>
+
+<strong>操作策略</strong>：
+<ul>
+<li><strong>降低仓位</strong>：总仓位控制在30%以下，甚至空仓</li>
+<li><strong>持有现金</strong>：现金是最宝贵的资产，等待机会</li>
+<li><strong>防御配置</strong>：若持仓，转向高股息、低估值的防御性板块</li>
+<li><strong>停止补仓</strong>：不要试图抄底，熊市不言底</li>
+</ul>
+
+<strong>风险警示</strong>：
+<ul>
+<li>不要试图在熊市中"做反弹"，难度极大</li>
+<li>不要因"跌了很多"而买入，可能继续跌</li>
+<li>保住本金，等待下一个牛市</li>
+</ul>
+
+<h3>11.5.3 震荡市策略</h3>
+
+<strong>特征识别</strong>：
+<ul>
+<li>指数在区间内波动，无明显趋势</li>
+<li>热点快速轮动，持续性差</li>
+<li>赚钱效应一般，操作难度高</li>
+</ul>
+
+<strong>操作策略</strong>：
+<ul>
+<li><strong>减少交易</strong>：震荡市频繁交易容易两边挨打</li>
+<li><strong>网格交易</strong>：在区间下沿买入、上沿卖出（需严格纪律）</li>
+<li><strong>定投策略</strong>：定期定额买入，平滑成本</li>
+<li><strong>精选个股</strong>：放弃指数，选择基本面独立的个股</li>
+</ul>
+
+<strong>新手建议</strong>：
+<ul>
+<li>震荡市最难操作，新手应降低收益预期</li>
+<li>以学习为主，小仓位参与</li>
+<li>耐心等待趋势明朗</li>
+</ul>
+
+<h3>11.5.4 周期判断与仓位管理对照表</h3>
+
+<table>
+<thead>
+<tr><th>市场周期</th><th>判断依据</th><th>建议仓位</th><th>优选风格</th><th>操作要点</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>牛市初期</strong></td><td>估值低位，政策宽松，成交量温和放大</td><td>50%-70%</td><td>价值+成长</td><td>分批建仓，持有为主</td></tr>
+<tr><td><strong>牛市中期</strong></td><td>趋势确立，估值合理，市场情绪积极</td><td>70%-80%</td><td>成长</td><td>持仓为主，分批止盈</td></tr>
+<tr><td><strong>牛市末期</strong></td><td>估值高位，情绪疯狂，新资金涌入</td><td>30%-50%</td><td>现金+防御</td><td>大幅减仓，落袋为安</td></tr>
+<tr><td><strong>熊市初期</strong></td><td>趋势破位，估值偏高，政策收紧</td><td>30%以下</td><td>现金</td><td>止损离场，保留现金</td></tr>
+<tr><td><strong>熊市中期</strong></td><td>持续下跌，估值合理，情绪悲观</td><td>20%-30%</td><td>现金+高股息</td><td>观望为主，小仓位试水</td></tr>
+<tr><td><strong>熊市末期</strong></td><td>估值极低，情绪绝望，成交萎缩</td><td>30%-50%</td><td>价值</td><td>分批建仓，布局未来</td></tr>
+<tr><td><strong>震荡市</strong></td><td>区间波动，方向不明</td><td>40%-60%</td><td>均衡</td><td>减少交易，定投为主</td></tr>
+</tbody>
+</table>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>货币政策</strong>：宽松利好股市，紧缩利空股市，关注降准降息信号</li>
+<li><strong>经济周期</strong>：复苏期配金融周期，扩张期配消费科技，滞胀期配防御，衰退期持现金</li>
+<li><strong>产业政策</strong>：扶持政策带来机会，限制政策带来风险，需提前预判</li>
+<li><strong>国际因素</strong>：关注北向资金流向、美联储政策、汇率变化</li>
+<li><strong>周期策略</strong>：牛市持仓、熊市空仓、震荡市少动，根据周期调整仓位</li>
+<li><strong>核心原则</strong>：不预测周期，只应对周期；不抄底逃顶，只分批布局</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第10章-行业与公司分析.html" class="nav-btn">← 上一章：第10章-行业与公司分析</a><a href="第12章-K线与成交量基础.html" class="nav-btn">下一章：第12章-K线与成交量基础 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

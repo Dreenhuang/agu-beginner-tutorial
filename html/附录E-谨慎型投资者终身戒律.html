@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>附录E-谨慎型投资者终身戒律 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html" class="active">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>附录E：谨慎型投资者终身戒律</h1>
+
+<h2>一、资金戒律</h2>
+
+<h3>戒律1：只用闲置资金</h3>
+<ul>
+<li><strong>内容</strong>：用于股票投资的钱，必须是3-5年甚至更久不用的资金</li>
+<li><strong>原因</strong>：股市短期波动不可预测，急用钱时可能被迫在低位卖出</li>
+<li><strong>执行</strong>：投资前做好资金规划，应急资金、短期储蓄绝不投入股市</li>
+</ul>
+
+<h3>戒律2：绝不加杠杆</h3>
+<ul>
+<li><strong>内容</strong>：不融资、不配资、不借钱、不用信用卡炒股</li>
+<li><strong>原因</strong>：杠杆放大亏损，一次错误可能导致归零</li>
+<li><strong>执行</strong>：不开通融资融券账户，不下载任何配资APP</li>
+</ul>
+
+<h3>戒律3：不满仓、不空仓</h3>
+<ul>
+<li><strong>内容</strong>：永远保留20%以上现金，同时保持10%以上仓位</li>
+<li><strong>原因</strong>：满仓无退路，空仓易踏空，适度仓位保持灵活性</li>
+<li><strong>执行</strong>：设定仓位上限（如80%）和下限（如10%）</li>
+</ul>
+
+<h2>二、选股戒律</h2>
+
+<h3>戒律4：不碰ST/*ST股票</h3>
+<ul>
+<li><strong>内容</strong>：无论别人如何推荐，坚决不买ST、*ST股票</li>
+<li><strong>原因</strong>：退市风险极高，一旦退市损失可能无法挽回</li>
+<li><strong>执行</strong>：买入前检查股票名称前缀，看到ST立即排除</li>
+</ul>
+
+<h3>戒律5：不碰小盘股</h3>
+<ul>
+<li><strong>内容</strong>：不买市值低于50亿的股票，优先选择100亿以上</li>
+<li><strong>原因</strong>：小盘股流动性差，容易被操纵，信息透明度低</li>
+<li><strong>执行</strong>：将市值<50亿作为选股排除条件</li>
+</ul>
+
+<h3>戒律6：不碰看不懂的公司</h3>
+<ul>
+<li><strong>内容</strong>：只投资业务简单、容易理解的公司</li>
+<li><strong>原因</strong>：看不懂就无法评估价值，容易踩雷</li>
+<li><strong>执行</strong>：能向一个外行讲清楚这家公司的盈利模式，才算看懂</li>
+</ul>
+
+<h3>戒律7：不碰高负债公司</h3>
+<ul>
+<li><strong>内容</strong>：资产负债率超过70%的公司谨慎，超过80%回避</li>
+<li><strong>原因</strong>：高负债在经济下行时风险集中爆发</li>
+<li><strong>执行</strong>：将负债率>70%作为选股排除条件</li>
+</ul>
+
+<h3>戒律8：不碰财务可疑公司</h3>
+<ul>
+<li><strong>内容</strong>：审计意见非标准、应收账款异常、现金流长期为负的公司不买</li>
+<li><strong>原因</strong>：财务造假是A股最致命的风险</li>
+<li><strong>执行</strong>：建立财务排雷清单，逐一排查</li>
+</ul>
+
+<h2>三、交易戒律</h2>
+
+<h3>戒律9：不追涨杀跌</h3>
+<ul>
+<li><strong>内容</strong>：股价上涨时不追高，下跌时不恐慌卖出</li>
+<li><strong>原因</strong>：追涨杀跌是散户亏损的首要原因</li>
+<li><strong>执行</strong>：买入前设定价格，不到目标价不买入；不到止损价不卖出</li>
+</ul>
+
+<h3>戒律10：不频繁交易</h3>
+<ul>
+<li><strong>内容</strong>：年换手率控制在100%以内，平均持股1年以上</li>
+<li><strong>原因</strong>：频繁交易增加成本，降低决策质量</li>
+<li><strong>执行</strong>：每月交易不超过2次，设定交易频率上限</li>
+</ul>
+
+<h3>戒律11：不抄底</h3>
+<ul>
+<li><strong>内容</strong>：不试图买入最低点，不因为"跌了很多"而买入</li>
+<li><strong>原因</strong>：底可能深不见底，抄底容易变成"接飞刀"</li>
+<li><strong>执行</strong>：等待趋势明朗，右侧交易（趋势确立后买入）</li>
+</ul>
+
+<h3>戒律12：严格执行止损</h3>
+<ul>
+<li><strong>内容</strong>：买入前设定止损位，到达后无条件卖出</li>
+<li><strong>原因</strong>：小亏变大亏是散户最大亏损源头</li>
+<li><strong>执行</strong>：使用条件单自动止损，避免情绪干扰</li>
+</ul>
+
+<h2>四、信息戒律</h2>
+
+<h3>戒律13：不相信任何荐股</h3>
+<ul>
+<li><strong>内容</strong>：不相信微信群、直播间、短信、电话中的任何荐股信息</li>
+<li><strong>原因</strong>：99%的荐股是骗局，剩下1%是运气</li>
+<li><strong>执行</strong>：退出所有股票群，拉黑荐股电话</li>
+</ul>
+
+<h3>戒律14：不追热点概念</h3>
+<ul>
+<li><strong>内容</strong>：不参与题材炒作、概念炒作、涨停板追逐</li>
+<li><strong>原因</strong>：概念炒作是零和博弈，散户是输家</li>
+<li><strong>执行</strong>：听到"新概念"先问：公司有实际业务吗？有业绩支撑吗？</li>
+</ul>
+
+<h3>戒律15：不听信小道消息</h3>
+<ul>
+<li><strong>内容</strong>：不传播、不相信任何"内幕消息"</li>
+<li><strong>原因</strong>：真正的内幕消息不会传到散户耳中，传到你这里已是陷阱</li>
+<li><strong>执行</strong>：只相信官方公告和权威媒体</li>
+</ul>
+
+<h2>五、心态戒律</h2>
+
+<h3>戒律16：不贪婪</h3>
+<ul>
+<li><strong>内容</strong>：到达目标收益后分批止盈，不追求卖在最高点</li>
+<li><strong>原因</strong>：贪婪导致利润回吐，甚至盈利变亏损</li>
+<li><strong>执行</strong>：设定止盈计划，机械执行</li>
+</ul>
+
+<h3>戒律17：不恐惧</h3>
+<ul>
+<li><strong>内容</strong>：市场下跌时不恐慌，优质公司越跌越有价值</li>
+<li><strong>原因</strong>：恐惧导致低位割肉，错过反弹</li>
+<li><strong>执行</strong>：区分"正常波动"和"基本面恶化"，后者才需要卖出</li>
+</ul>
+
+<h3>戒律18：不嫉妒</h3>
+<ul>
+<li><strong>内容</strong>：不因别人赚钱而心态失衡，坚持自己的节奏</li>
+<li><strong>原因</strong>：嫉妒导致冲动交易，偏离自己的投资体系</li>
+<li><strong>执行</strong>：专注自己的投资组合，不与他人比较短期收益</li>
+</ul>
+
+<h3>戒律19：不后悔</h3>
+<ul>
+<li><strong>内容</strong>：止损后股价反弹不后悔，止盈后股价继续上涨不后悔</li>
+<li><strong>原因</strong>：投资不可能100%正确，允许"卖飞"和"被洗出"</li>
+<li><strong>执行</strong>：关注决策过程是否正确，而非单次结果</li>
+</ul>
+
+<h2>六、学习戒律</h2>
+
+<h3>戒律20：持续学习</h3>
+<ul>
+<li><strong>内容</strong>：投资是终身学习的过程，不停止学习</li>
+<li><strong>原因</strong>：市场在变化，公司在变化，知识会过时</li>
+<li><strong>执行</strong>：每年至少读5本投资书籍，定期复盘总结</li>
+</ul>
+
+<h3>戒律21：独立思考</h3>
+<ul>
+<li><strong>内容</strong>：不盲从大V、机构、媒体，形成独立判断</li>
+<li><strong>原因</strong>：别人的观点可能是错的，即使是对的也未必适合你</li>
+<li><strong>执行</strong>：任何观点都要经过自己的验证和思考</li>
+</ul>
+
+<h3>戒律22：保持谦逊</h3>
+<ul>
+<li><strong>内容</strong>：承认自己的无知和局限，敬畏市场</li>
+<li><strong>原因</strong>：市场永远是对的，错的只能是自己</li>
+<li><strong>执行</strong>：定期复盘错误，不因短期成功而骄傲</li>
+</ul>
+
+<h2>七、生活戒律</h2>
+
+<h3>戒律23：投资不影响生活</h3>
+<ul>
+<li><strong>内容</strong>：不因投资而影响工作、家庭、健康</li>
+<li><strong>原因</strong>：投资是为了更好的生活，不是生活的全部</li>
+<li><strong>执行</strong>：设定看盘时间上限，培养投资以外的兴趣爱好</li>
+</ul>
+
+<h3>戒律24：不向别人推荐股票</h3>
+<ul>
+<li><strong>内容</strong>：不向亲友推荐具体股票，可分享方法但不分享代码</li>
+<li><strong>原因</strong>：推荐对了未必感激，推荐错了可能反目</li>
+<li><strong>执行</strong>：只讨论投资理念和方法，不推荐具体标的</li>
+</ul>
+
+<h3>戒律25：接受慢慢变富</h3>
+<ul>
+<li><strong>内容</strong>：放弃一夜暴富的幻想，接受稳健复利</li>
+<li><strong>原因</strong>：复利是世界第八大奇迹，时间是散户的朋友</li>
+<li><strong>执行</strong>：设定合理的收益预期（年化10%-15%），不追求暴利</li>
+</ul>
+
+<hr>
+
+<h2>戒律总结</h2>
+
+<table>
+<thead>
+<tr><th>类别</th><th>数量</th><th>核心精神</th></tr>
+</thead>
+<tbody>
+<tr><td>资金戒律</td><td>3条</td><td>安全第一，不用急钱，不加杠杆</td></tr>
+<tr><td>选股戒律</td><td>5条</td><td>不懂不碰，排雷优先</td></tr>
+<tr><td>交易戒律</td><td>4条</td><td>减少交易，严格执行纪律</td></tr>
+<tr><td>信息戒律</td><td>3条</td><td>独立思考，远离噪音</td></tr>
+<tr><td>心态戒律</td><td>4条</td><td>克服人性，理性决策</td></tr>
+<tr><td>学习戒律</td><td>3条</td><td>终身学习，保持谦逊</td></tr>
+<tr><td>生活戒律</td><td>3条</td><td>投资为生活服务，不是全部</td></tr>
+</tbody>
+</table>
+
+<strong>总计25条戒律</strong>
+
+<hr>
+
+<strong>最后的话</strong>：
+
+<p>投资是一场马拉松，不是百米冲刺。
+</p>
+
+<p>这25条戒律不是束缚，而是保护。
+</p>
+
+<p>遵守它们，你可能错过一些机会，但更可能避开致命的陷阱。
+</p>
+
+<p>在A股市场，活得久比赚得快更重要。
+</p>
+
+<p>愿每一位谨慎型投资者，都能在这个市场中，稳健前行，慢慢变富。
+</p>
+
+        <div class="chapter-nav"><a href="附录D-常见问题FAQ.html" class="nav-btn">← 上一章：附录D-常见问题FAQ</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

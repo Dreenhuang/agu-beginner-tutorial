@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>第15章-资金管理铁律 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html" class="active">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>第15章：资金管理铁律</h1>
+
+<h2>15.1 资金划分原则</h2>
+
+<h3>15.1.1 投资资金的来源要求</h3>
+
+<strong>核心原则</strong>：用于股票投资的钱，必须是"即使全部亏损也不影响生活"的资金。
+
+<strong>资金分类</strong>：
+
+<table>
+<thead>
+<tr><th>资金类型</th><th>用途</th><th>是否可投资股票</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>应急资金</strong></td><td>3-6个月生活费，应对突发情况</td><td><strong>绝对不可</strong></td></tr>
+<tr><td><strong>短期储蓄</strong></td><td>1年内要用的钱（买房、结婚、旅游）</td><td><strong>不可</strong></td></tr>
+<tr><td><strong>中期理财</strong></td><td>1-3年可能使用的资金</td><td><strong>不建议</strong></td></tr>
+<tr><td><strong>长期闲置资金</strong></td><td>3-5年甚至更久不用的钱</td><td><strong>可以</strong></td></tr>
+</tbody>
+</table>
+
+<strong>实例</strong>：
+<blockquote>投资者小王有50万元资产：</blockquote>
+<blockquote>- 应急资金：8万元（存货币基金）</blockquote>
+<blockquote>- 明年买房首付：20万元（存定期或低风险理财）</blockquote>
+<blockquote>- 3年内可能用的钱：12万元（债券基金）</blockquote>
+<blockquote>- 5年以上不用的钱：10万元（可用于股票投资）</blockquote>
+<p>>
+</p>
+<blockquote>结论：小王可用于股票投资的资金为10万元，而非全部50万元。</blockquote>
+
+<h3>15.1.2 资金隔离</h3>
+
+<strong>操作要点</strong>：
+<ul>
+<li>股票账户与日常储蓄账户分开</li>
+<li>股票账户不绑定日常消费用的银行卡</li>
+<li>定期（如每季度）审视股票投资资金占比，不随意增加</li>
+</ul>
+
+<strong>心理意义</strong>：
+<ul>
+<li>资金隔离减少"随手加仓"的冲动</li>
+<li>明确投资边界，避免情绪化决策</li>
+<li>即使股票账户亏损，不影响日常生活开支</li>
+</ul>
+
+<hr>
+
+<h2>15.2 仓位管理体系</h2>
+
+<h3>15.2.1 什么是仓位</h3>
+
+<strong>定义</strong>：投资者实际持有的股票市值占总资金的比例。
+
+<pre><code>仓位 = 持有股票市值 / 总资金 × 100%
+</code></pre>
+
+<strong>仓位类型</strong>：
+<ul>
+<li><strong>空仓</strong>：0%，无股票持仓</li>
+<li><strong>轻仓</strong>：0%-30%，少量持仓</li>
+<li><strong>半仓</strong>：50%左右，一半股票一半现金</li>
+<li><strong>重仓</strong>：70%-90%，大部分资金投入股票</li>
+<li><strong>满仓</strong>：100%，全部资金投入股票</li>
+</ul>
+
+<h3>15.2.2 整体仓位管理</h3>
+
+<strong>新手仓位建议</strong>：
+
+<table>
+<thead>
+<tr><th>市场环境</th><th>建议仓位</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>牛市初期</strong></td><td>50%-70%</td><td>趋势确立，逐步加仓</td></tr>
+<tr><td><strong>牛市中期</strong></td><td>70%-80%</td><td>持仓为主，享受趋势</td></tr>
+<tr><td><strong>牛市末期</strong></td><td>30%-50%</td><td>逐步减仓，锁定利润</td></tr>
+<tr><td><strong>熊市初期</strong></td><td>30%以下</td><td>止损离场，保留现金</td></tr>
+<tr><td><strong>熊市中期</strong></td><td>20%-30%</td><td>观望为主，小仓位试水</td></tr>
+<tr><td><strong>熊市末期</strong></td><td>30%-50%</td><td>分批建仓，布局未来</td></tr>
+<tr><td><strong>震荡市</strong></td><td>40%-60%</td><td>灵活应对，进可攻退可守</td></tr>
+</tbody>
+</table>
+
+<strong>新手铁律</strong>：
+<ul>
+<li><strong>永远不满仓</strong>：至少保留20%现金</li>
+<li><strong>永远不空仓</strong>：至少保留10%仓位（避免完全踏空，保持市场感知）</li>
+<li><strong>根据市场环境动态调整</strong>：不僵化，但需有纪律</li>
+</ul>
+
+<h3>15.2.3 单只股票仓位上限</h3>
+
+<strong>核心原则</strong>：不要把所有鸡蛋放在一个篮子里。
+
+<strong>建议标准</strong>：
+<ul>
+<li><strong>单只股票仓位 ≤ 20%</strong></li>
+<li><strong>单一行业仓位 ≤ 30%</strong></li>
+<li><strong>前三大重仓股合计 ≤ 60%</strong></li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者有10万元股票资金：</blockquote>
+<blockquote>- 单只股票最多投入2万元（20%）</blockquote>
+<blockquote>- 若看好某只股票，最多买2万元，即使"再看好"也不超额</blockquote>
+<blockquote>- 若某只股票上涨后占比超过20%，需考虑减仓或不再加仓</blockquote>
+
+<strong>为什么重要</strong>：
+<ul>
+<li>单只股票暴雷（如财务造假、退市）不会毁灭性打击</li>
+<li>分散持仓降低非系统性风险</li>
+<li>强迫自己做更多研究，而非押注一只股票</li>
+</ul>
+
+<h3>15.2.4 分批建仓与分批加仓</h3>
+
+<strong>分批建仓</strong>：
+<ul>
+<li>首次买入计划仓位的30%-50%</li>
+<li>若股价下跌10%，买入第二批（计划仓位的30%）</li>
+<li>若股价再下跌10%，买入第三批（剩余仓位）</li>
+<li>若股价上涨，不再追高，等待回调</li>
+</ul>
+
+<strong>分批加仓</strong>：
+<ul>
+<li>已持有的股票，在基本面未恶化、估值合理的前提下</li>
+<li>股价回调10%-15%时，可小幅加仓</li>
+<li>每次加仓量不超过原持仓的50%</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>投资者计划买入某股票2万元（总资金10万元的20%）：</blockquote>
+<blockquote>- 第一批：股价50元，买入6000元（120股）</blockquote>
+<blockquote>- 第二批：股价跌至45元（跌10%），买入7000元（155股）</blockquote>
+<blockquote>- 第三批：股价跌至40元（再跌11%），买入7000元（175股）</blockquote>
+<blockquote>- 总持仓：450股，平均成本约44.4元</blockquote>
+<blockquote>- 若股价反弹至50元，盈利约12%</blockquote>
+
+<strong>优点</strong>：
+<ul>
+<li>降低一次性买在高点的风险</li>
+<li>摊薄成本（但注意：基本面恶化时不应加仓摊薄）</li>
+<li>保持灵活性，根据市场变化调整</li>
+</ul>
+
+<hr>
+
+<h2>15.3 单一股票与单一行业仓位上限</h2>
+
+<h3>15.3.1 行业分散原则</h3>
+
+<strong>为什么分散行业</strong>：
+<ul>
+<li>同一行业受相同政策、周期影响，同涨同跌</li>
+<li>行业黑天鹅（如教培"双减"、医药集采）可能毁灭整个行业</li>
+<li>跨行业配置可平滑组合波动</li>
+</ul>
+
+<strong>建议配置</strong>：
+
+<table>
+<thead>
+<tr><th>行业类型</th><th>建议配置比例</th><th>例子</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>防御型</strong>（消费、医药、公用事业）</td><td>40%-60%</td><td>白酒、家电、电力</td></tr>
+<tr><td><strong>成长型</strong>（科技、新能源）</td><td>20%-30%</td><td>半导体、光伏</td></tr>
+<tr><td><strong>周期型</strong>（金融、资源）</td><td>10%-20%</td><td>银行、煤炭</td></tr>
+<tr><td><strong>现金</strong></td><td>10%-20%</td><td>货币基金、国债逆回购</td></tr>
+</tbody>
+</table>
+
+<h3>15.3.2 市值分散原则</h3>
+
+<strong>大盘股 vs 小盘股</strong>：
+<ul>
+<li>大盘股（市值>500亿）：稳定性高，波动小</li>
+<li>中小盘股（市值50-500亿）：成长性高，波动大</li>
+<li>小盘股（市值<50亿）：流动性差，风险高</li>
+</ul>
+
+<strong>建议配置</strong>：
+<ul>
+<li>新手以大盘股为主（70%以上）</li>
+<li>中小盘股配置不超过30%</li>
+<li>不碰小盘股（市值<50亿）</li>
+</ul>
+
+<hr>
+
+<h2>15.4 资产配置思维</h2>
+
+<h3>15.4.1 股票只是资产配置的一部分</h3>
+
+<strong>核心原则</strong>：不要把所有资产都投入股市。
+
+<strong>建议资产配置比例</strong>（谨慎型投资者）：
+
+<table>
+<thead>
+<tr><th>资产类别</th><th>比例</th><th>说明</th></tr>
+</thead>
+<tbody>
+<tr><td><strong>股票</strong></td><td>20%-40%</td><td>核心权益资产，追求长期增值</td></tr>
+<tr><td><strong>债券/债券基金</strong></td><td>30%-40%</td><td>稳定收益，降低波动</td></tr>
+<tr><td><strong>银行存款/货币基金</strong></td><td>20%-30%</td><td>流动性储备，应急资金</td></tr>
+<tr><td><strong>黄金/保险</strong></td><td>5%-10%</td><td>避险资产，极端风险保护</td></tr>
+</tbody>
+</table>
+
+<strong>实例</strong>：
+<blockquote>投资者总资产100万元：</blockquote>
+<blockquote>- 股票：30万元（30%）</blockquote>
+<blockquote>- 债券基金：35万元（35%）</blockquote>
+<blockquote>- 银行存款/货币基金：25万元（25%）</blockquote>
+<blockquote>- 黄金ETF：10万元（10%）</blockquote>
+<p>>
+</p>
+<blockquote>特点：即使股票部分亏损30%，总资产仅亏损9%，可承受。</blockquote>
+
+<h3>15.4.2 再平衡策略</h3>
+
+<strong>定义</strong>：定期（如每半年或每年）调整各类资产的比例，使其回到目标配置。
+
+<strong>操作方式</strong>：
+<ul>
+<li>若股票上涨，占比超过目标（如从30%涨至40%），卖出部分股票，买入债券或存款</li>
+<li>若股票下跌，占比低于目标（如从30%跌至20%），卖出部分债券，买入股票</li>
+</ul>
+
+<strong>优点</strong>：
+<ul>
+<li>强制"高抛低吸"，克服人性贪婪与恐惧</li>
+<li>保持风险水平稳定</li>
+<li>长期可提高收益、降低波动</li>
+</ul>
+
+<strong>实例</strong>：
+<blockquote>年初配置：股票30万 + 债券35万 + 现金25万 + 黄金10万（共100万）</blockquote>
+<blockquote>半年后：股票涨至40万，债券36万，现金25万，黄金10万（共111万）</blockquote>
+<blockquote>股票占比：40/111 = 36%（超过目标30%）</blockquote>
+<blockquote>再平衡操作：卖出约6.6万股票，买入债券或现金</blockquote>
+<blockquote>新配置：股票33.3万（30%）+ 债券39.3万（35.4%）+ 现金28.3万（25.5%）+ 黄金10万（9%）</blockquote>
+
+<hr>
+
+<h2>本章小结</h2>
+
+<ol>
+<li><strong>资金来源</strong>：只用3-5年不用的闲置资金投资，绝不挪用生活费</li>
+<li><strong>整体仓位</strong>：新手永远不满仓，根据市场环境动态调整</li>
+<li><strong>单票上限</strong>：单只股票不超过20%，单一行业不超过30%</li>
+<li><strong>分批操作</strong>：分批建仓、分批加仓，降低一次性决策风险</li>
+<li><strong>资产配置</strong>：股票只占总资产20%-40%，搭配债券、存款、黄金</li>
+<li><strong>再平衡</strong>：定期调整资产比例，强制高抛低吸</li>
+<li><strong>核心原则</strong>：资金管理是投资的第一道防线，宁可少赚，不可大亏</li>
+</ol>
+
+        <div class="chapter-nav"><a href="第14章-趋势与形态分析.html" class="nav-btn">← 上一章：第14章-趋势与形态分析</a><a href="第16章-止盈止损体系.html" class="nav-btn">下一章：第16章-止盈止损体系 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

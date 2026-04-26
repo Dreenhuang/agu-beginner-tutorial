@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>附录B-推荐学习资源 - A股新手入门系统教程</title>
+    <style>
+        :root {
+            --primary: #1a5276;
+            --secondary: #2874a6;
+            --accent: #e74c3c;
+            --bg: #f8f9fa;
+            --card: #ffffff;
+            --text: #2c3e50;
+            --text-light: #5d6d7e;
+            --border: #d5dbdb;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+        }
+        .top-bar {
+            background: var(--primary);
+            color: white;
+            padding: 12px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .top-bar a { color: white; text-decoration: none; font-weight: bold; }
+        .nav-toggle { cursor: pointer; font-size: 1.2em; }
+        .sidebar {
+            position: fixed;
+            top: 0;
+            left: -300px;
+            width: 300px;
+            height: 100vh;
+            background: var(--card);
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            transition: left 0.3s;
+            z-index: 200;
+            padding: 60px 15px 20px;
+        }
+        .sidebar.open { left: 0; }
+        .sidebar a {
+            display: block;
+            padding: 8px 12px;
+            color: var(--text);
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 0.9em;
+            margin-bottom: 2px;
+        }
+        .sidebar a:hover { background: #eaf2f8; }
+        .sidebar a.active { background: var(--secondary); color: white; }
+        .overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 150;
+        }
+        .overlay.show { display: block; }
+        .content {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            background: var(--card);
+            min-height: 100vh;
+        }
+        h1 { color: var(--primary); font-size: 2em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid var(--secondary); }
+        h2 { color: var(--primary); font-size: 1.5em; margin: 30px 0 15px; padding-bottom: 8px; border-bottom: 2px solid #eaf2f8; }
+        h3 { color: var(--secondary); font-size: 1.2em; margin: 25px 0 10px; }
+        h4 { color: var(--text); font-size: 1.1em; margin: 20px 0 10px; }
+        p { margin-bottom: 15px; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95em;
+        }
+        th, td { border: 1px solid var(--border); padding: 10px 12px; text-align: left; }
+        th { background: var(--primary); color: white; font-weight: 600; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        ul, ol { margin: 15px 0 15px 25px; }
+        li { margin-bottom: 8px; }
+        blockquote {
+            border-left: 4px solid var(--secondary);
+            background: #eaf2f8;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+        }
+        code {
+            background: #f0f0f0;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: "Consolas", monospace;
+            font-size: 0.9em;
+        }
+        pre code { background: none; padding: 0; }
+        strong { color: var(--accent); }
+        hr { border: none; border-top: 2px solid var(--border); margin: 30px 0; }
+        .chapter-nav {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid var(--border);
+        }
+        .nav-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: var(--secondary);
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: background 0.2s;
+        }
+        .nav-btn:hover { background: var(--primary); }
+        .back-to-top {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 50px;
+            height: 50px;
+            background: var(--secondary);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 1.2em;
+            display: none;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .back-to-top.show { display: block; }
+        @media (max-width: 768px) {
+            .content { padding: 20px 15px; }
+            h1 { font-size: 1.5em; }
+            h2 { font-size: 1.2em; }
+            table { font-size: 0.85em; }
+            th, td { padding: 6px 8px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="top-bar">
+        <span class="nav-toggle" onclick="toggleNav()">☰ 目录</span>
+        <a href="../index.html">A股新手入门系统教程</a>
+    </div>
+    <div class="overlay" onclick="toggleNav()"></div>
+    <div class="sidebar" id="sidebar">
+        <a href="第01章-A股市场概览.html">第01章-A股市场概览</a>
+<a href="第02章-核心交易制度.html">第02章-核心交易制度</a>
+<a href="第03章-交易成本与费用.html">第03章-交易成本与费用</a>
+<a href="第04章-账户体系与开户流程.html">第04章-账户体系与开户流程</a>
+<a href="第05章-A股专属风险体系.html">第05章-A股专属风险体系</a>
+<a href="第06章-退市与风险警示制度.html">第06章-退市与风险警示制度</a>
+<a href="第07章-常见投资误区与风险警示.html">第07章-常见投资误区与风险警示</a>
+<a href="第08章-财务报表解读基础.html">第08章-财务报表解读基础</a>
+<a href="第09章-估值与盈利指标.html">第09章-估值与盈利指标</a>
+<a href="第10章-行业与公司分析.html">第10章-行业与公司分析</a>
+<a href="第11章-宏观经济与政策影响.html">第11章-宏观经济与政策影响</a>
+<a href="第12章-K线与成交量基础.html">第12章-K线与成交量基础</a>
+<a href="第13章-常用技术指标.html">第13章-常用技术指标</a>
+<a href="第14章-趋势与形态分析.html">第14章-趋势与形态分析</a>
+<a href="第15章-资金管理铁律.html">第15章-资金管理铁律</a>
+<a href="第16章-止盈止损体系.html">第16章-止盈止损体系</a>
+<a href="第17章-分散投资与对冲.html">第17章-分散投资与对冲</a>
+<a href="第18章-市场参与者行为分析.html">第18章-市场参与者行为分析</a>
+<a href="第19章-信息披露与信息获取.html">第19章-信息披露与信息获取</a>
+<a href="第20章-投资心理学基础.html">第20章-投资心理学基础</a>
+<a href="第21章-模拟交易实践.html">第21章-模拟交易实践</a>
+<a href="第22章-极低风险入门玩法.html">第22章-极低风险入门玩法</a>
+<a href="第23章-投资体系构建.html">第23章-投资体系构建</a>
+<a href="附录A-核心术语表.html">附录A-核心术语表</a>
+<a href="附录B-推荐学习资源.html" class="active">附录B-推荐学习资源</a>
+<a href="附录C-计算工具与模板.html">附录C-计算工具与模板</a>
+<a href="附录D-常见问题FAQ.html">附录D-常见问题FAQ</a>
+<a href="附录E-谨慎型投资者终身戒律.html">附录E-谨慎型投资者终身戒律</a>
+    </div>
+    <div class="content">
+        <h1>附录B：推荐学习资源</h1>
+
+<h2>经典书籍</h2>
+
+<h3>价值投资类</h3>
+
+<table>
+<thead>
+<tr><th>书名</th><th>作者</th><th>推荐理由</th></tr>
+</thead>
+<tbody>
+<tr><td>《聪明的投资者》</td><td>本杰明·格雷厄姆</td><td>价值投资圣经，强调安全边际</td></tr>
+<tr><td>《证券分析》</td><td>本杰明·格雷厄姆</td><td>价值投资的理论基础</td></tr>
+<tr><td>《巴菲特致股东的信》</td><td>沃伦·巴菲特</td><td>投资智慧的集大成者</td></tr>
+<tr><td>《巴菲特之道》</td><td>罗伯特·哈格斯特朗</td><td>系统总结巴菲特的投资方法</td></tr>
+<tr><td>《穷查理宝典》</td><td>查理·芒格</td><td>多元思维模型和投资智慧</td></tr>
+</tbody>
+</table>
+
+<h3>财务分析类</h3>
+
+<table>
+<thead>
+<tr><th>书名</th><th>作者</th><th>推荐理由</th></tr>
+</thead>
+<tbody>
+<tr><td>《财报就像一本故事书》</td><td>刘顺仁</td><td>用通俗语言教你看财报</td></tr>
+<tr><td>《手把手教你读财报》</td><td>唐朝</td><td>适合中国投资者的财报入门</td></tr>
+<tr><td>《财务诡计》</td><td>霍华德·施利特</td><td>识别财务造假的方法</td></tr>
+</tbody>
+</table>
+
+<h3>投资心理类</h3>
+
+<table>
+<thead>
+<tr><th>书名</th><th>作者</th><th>推荐理由</th></tr>
+</thead>
+<tbody>
+<tr><td>《漫步华尔街》</td><td>伯顿·马尔基尔</td><td>市场有效性与指数投资</td></tr>
+<tr><td>《思考，快与慢》</td><td>丹尼尔·卡尼曼</td><td>理解投资决策中的心理偏差</td></tr>
+<tr><td>《错误的行为》</td><td>理查德·塞勒</td><td>行为经济学的经典</td></tr>
+<tr><td>《投资中最简单的事》</td><td>邱国鹭</td><td>化繁为简的投资智慧</td></tr>
+</tbody>
+</table>
+
+<h3>A股实战类</h3>
+
+<table>
+<thead>
+<tr><th>书名</th><th>作者</th><th>推荐理由</th></tr>
+</thead>
+<tbody>
+<tr><td>《股市进阶之道》</td><td>李杰</td><td>系统化的A股投资框架</td></tr>
+<tr><td>《价值》</td><td>张磊</td><td>高瓴资本的投资哲学</td></tr>
+<tr><td>《股市真规则》</td><td>帕特·多尔西</td><td>行业分析和公司估值方法</td></tr>
+</tbody>
+</table>
+
+<h2>权威网站与平台</h2>
+
+<h3>信息披露（最权威）</h3>
+
+<table>
+<thead>
+<tr><th>网站</th><th>网址</th><th>用途</th></tr>
+</thead>
+<tbody>
+<tr><td>巨潮资讯网</td><td>www.cninfo.com.cn</td><td>上市公司公告、财报查询</td></tr>
+<tr><td>上海证券交易所</td><td>www.sse.com.cn</td><td>沪市规则、数据、公告</td></tr>
+<tr><td>深圳证券交易所</td><td>www.szse.cn</td><td>深市规则、数据、公告</td></tr>
+<tr><td>北京证券交易所</td><td>www.bse.cn</td><td>北交所规则、数据</td></tr>
+<tr><td>中国证监会</td><td>www.csrc.gov.cn</td><td>政策法规、监管动态</td></tr>
+</tbody>
+</table>
+
+<h3>行情与数据</h3>
+
+<table>
+<thead>
+<tr><th>网站/APP</th><th>特点</th></tr>
+</thead>
+<tbody>
+<tr><td>东方财富</td><td>资讯丰富，社区活跃，免费数据全</td></tr>
+<tr><td>同花顺</td><td>交易便捷，i问财智能选股</td></tr>
+<tr><td>雪球</td><td>投资者社区，组合跟踪</td></tr>
+<tr><td>Wind（万得）</td><td>专业级金融数据（收费）</td></tr>
+<tr><td>Choice（东方财富）</td><td>专业级金融数据（收费）</td></tr>
+</tbody>
+</table>
+
+<h3>财经媒体</h3>
+
+<table>
+<thead>
+<tr><th>媒体</th><th>特点</th></tr>
+</thead>
+<tbody>
+<tr><td>中国证券报</td><td>证监会指定披露媒体，权威</td></tr>
+<tr><td>上海证券报</td><td>上交所背景，市场分析深入</td></tr>
+<tr><td>证券时报</td><td>深交所背景，公司报道详细</td></tr>
+<tr><td>经济观察报</td><td>深度财经分析</td></tr>
+<tr><td>财新网</td><td>调查报道，深度新闻</td></tr>
+</tbody>
+</table>
+
+<h2>在线课程与学习平台</h2>
+
+<table>
+<thead>
+<tr><th>平台</th><th>内容</th><th>适合阶段</th></tr>
+</thead>
+<tbody>
+<tr><td>中国大学MOOC</td><td>证券投资学、财务管理等课程</td><td>入门</td></tr>
+<tr><td>得到APP</td><td>香帅的北大金融学课</td><td>入门</td></tr>
+<tr><td>雪球课堂</td><td>投资者分享的实战经验</td><td>进阶</td></tr>
+<tr><td>券商投教基地</td><td>各券商的投资者教育内容</td><td>入门</td></tr>
+</tbody>
+</table>
+
+<h2>投资工具</h2>
+
+<h3>计算工具</h3>
+
+<table>
+<thead>
+<tr><th>工具</th><th>用途</th></tr>
+</thead>
+<tbody>
+<tr><td>Excel</td><td>财务数据整理、估值计算</td></tr>
+<tr><td>理杏仁</td><td>股票估值数据查询（网站）</td></tr>
+<tr><td>乌龟量化</td><td>A股数据查询与分析（网站）</td></tr>
+</tbody>
+</table>
+
+<h3>模拟交易</h3>
+
+<table>
+<thead>
+<tr><th>平台</th><th>特点</th></tr>
+</thead>
+<tbody>
+<tr><td>同花顺模拟炒股</td><td>与实盘同步，功能全面</td></tr>
+<tr><td>东方财富模拟炒股</td><td>资讯结合，社区互动</td></tr>
+<tr><td>券商APP模拟交易</td><td>与实盘界面一致</td></tr>
+</tbody>
+</table>
+
+<h2>避坑指南：不推荐的学习资源</h2>
+
+<h3>应远离的内容</h3>
+
+<table>
+<thead>
+<tr><th>类型</th><th>原因</th></tr>
+</thead>
+<tbody>
+<tr><td>短视频"短线战法"</td><td>碎片化、缺乏体系，多为吸引流量</td></tr>
+<tr><td>付费荐股群</td><td>骗局概率极高，非法经营</td></tr>
+<tr><td>"必涨""稳赚"类文章</td><td>违反投资常识，诱导接盘</td></tr>
+<tr><td>技术分析"神器"软件</td><td>无实际效果，浪费金钱</td></tr>
+<tr><td>股吧、论坛的情绪化言论</td><td>噪音远大于信号</td></tr>
+</tbody>
+</table>
+
+<h3>学习原则</h3>
+
+<ol>
+<li><strong>先读经典，再看实战</strong>：经典书籍建立正确投资观，实战书籍补充技巧</li>
+<li><strong>重质不重量</strong>：一本好书读透胜过十本浅读</li>
+<li><strong>理论结合实践</strong>：读完一本书，用模拟盘验证其中的方法</li>
+<li><strong>持续学习</strong>：投资是终身学习的过程</li>
+<li><strong>独立思考</strong>：即使是经典，也要结合A股实际思考</li>
+</ol>
+
+<hr>
+
+<strong>记住</strong>：最好的投资是投资自己的大脑。花在学习上的时间和金钱，终将百倍回报。
+
+        <div class="chapter-nav"><a href="附录A-核心术语表.html" class="nav-btn">← 上一章：附录A-核心术语表</a><a href="附录C-计算工具与模板.html" class="nav-btn">下一章：附录C-计算工具与模板 →</a></div>
+    </div>
+    <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+    <script>
+        function toggleNav() {
+            document.getElementById('sidebar').classList.toggle('open');
+            document.querySelector('.overlay').classList.toggle('show');
+        }
+        window.addEventListener('scroll', function() {
+            document.getElementById('backToTop').classList.toggle('show', window.scrollY > 300);
+        });
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
